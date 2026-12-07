@@ -1359,7 +1359,7 @@
     return new Blob([ab], { type: "audio/wav" });
   }
 
-  async function renderProjectToWav(project, loops) {
+  async function renderProjectToBuffer(project, loops, masterLevel) {
     if (
       project.tracks.some(function (t) {
         return t.vocoder;
@@ -1381,7 +1381,7 @@
     comp.ratio.value = 6;
     comp.connect(off.destination);
     var master = off.createGain();
-    master.gain.value = engine.masterLevel;
+    master.gain.value = masterLevel ?? engine.masterLevel;
     master.connect(comp);
     var hasSolo = project.tracks.some(function (tr) {
       return tr.solo;
@@ -1466,7 +1466,10 @@
       }
     });
     var buffer = await off.startRendering();
-    return encodeWav(buffer);
+    return buffer;
+  }
+  async function renderProjectToWav(project, loops) {
+    return encodeWav(await renderProjectToBuffer(project, loops));
   }
 
   function downloadBlob(blob, filename) {
@@ -1500,6 +1503,7 @@
     instrumentCategories: instrumentCategories,
     midiToFreq: midiToFreq,
     renderProjectToWav: renderProjectToWav,
+    renderProjectToBuffer: renderProjectToBuffer,
     encodeWav: encodeWav,
     downloadBlob: downloadBlob,
     distortionCurve: distortionCurve,

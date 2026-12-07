@@ -35,6 +35,7 @@
     project.audioTracks = project.audioTracks || [];
     project.bars = project.bars || 4;
     project.swing = project.swing || 0;
+    project.tracks ??= [];
     project.tracks.forEach(notes);
     return project;
   }

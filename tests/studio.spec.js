@@ -197,6 +197,7 @@ test("Polyphonic notes retain duration and velocity through editing, history and
   await cell(64).click();
   await cell(67).click();
   await expect(page.locator(".note-block:not(.ghost)")).toHaveCount(3);
+  await page.locator("#piano-precise > summary").click();
   await page.locator("#edit-length").fill("8");
   await page.locator("#edit-length").press("Tab");
   await page.locator("#edit-velocity").fill("45");

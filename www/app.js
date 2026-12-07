@@ -111,6 +111,7 @@
   var SCREENS = ["home", "studio", "mashup", "instruments", "settings"];
   function showScreen(name) {
     engine.stopPreview();
+    DirectEdit.closeMenu();
     if (name !== "studio" && sequencer.playing) {
       sequencer.stop();
       updatePlayBtn();
@@ -410,6 +411,22 @@
     renderTracks();
     showScreen("studio");
     setPanel("piano");
+    $("roll-scroll").style.minHeight = (ROLL_TOP - ROLL_BOT + 1) * ROW_H + "px";
+    var active = selectedTrack(),
+      pitches = active ? StudioModel.notes(active).map((n) => n.midi) : [];
+    var topPitch = pitches.length
+      ? Math.min(ROLL_TOP, Math.max(...pitches) + 4)
+      : A.findInstrument(active?.instrument)?.cat === "Басы"
+        ? 55
+        : 67;
+    document.querySelector(".roll-wrap").scrollTop = Math.max(
+      0,
+      (ROLL_TOP - topPitch) * ROW_H,
+    );
+    $("studio-project-sub").textContent =
+      currentProject.type === "mashup"
+        ? "НОТЫ В МЕШАПЕ · " + currentProject.bpm + " BPM"
+        : "Мелодия · " + currentProject.bpm + " BPM";
   }
   function selectedTrack() {
     if (!currentProject) return null;
@@ -453,10 +470,11 @@
   }
 
   // --- Пиано-ролл ---
-  var ROLL_TOP = 72,
-    ROLL_BOT = 48,
+  var ROLL_TOP = 84,
+    ROLL_BOT = 24,
     STEPS = 64,
-    CELL_W = 26;
+    CELL_W = 40,
+    ROW_H = 32;
   var undoStack = [],
     redoStack = [],
     focusedNote = null,
@@ -464,6 +482,7 @@
     activePanel = "piano";
   function remember() {
     if (!currentProject) return;
+    if (currentProject.type === "mashup") MashupStudio.stop();
     undoStack.push(JSON.stringify(currentProject.tracks));
     if (undoStack.length > 50) undoStack.shift();
     redoStack = [];
@@ -475,6 +494,7 @@
   }
   function history(from, to) {
     if (!currentProject || !from.length) return;
+    MashupStudio.stop();
     engine.stopAll();
     to.push(JSON.stringify(currentProject.tracks));
     currentProject.tracks = JSON.parse(from.pop());
@@ -484,6 +504,7 @@
       ? selectedTrackId
       : currentProject.tracks[0]?.id;
     focusedNote = null;
+    PianoGestures.reset();
     touchProject();
     refreshEditor();
   }
@@ -527,15 +548,19 @@
             );
         });
       })(m);
+      k.style.height = ROW_H + "px";
       keysEl.appendChild(k);
       var row = document.createElement("div");
       row.className = "roll-row" + (isBlack(m) ? " black-row" : "");
+      row.style.height = ROW_H + "px";
       for (var st = 0; st < STEPS; st++) {
         var cell = document.createElement("div");
         cell.className =
           "roll-cell" +
           (st % 16 === 0 ? " beat-row" : "") +
           (st % 4 === 0 ? " quarter" : "");
+        cell.style.width = CELL_W + "px";
+        cell.style.height = ROW_H + "px";
         cell.dataset.step = st;
         cell.dataset.midi = m;
         if (
@@ -611,11 +636,12 @@
             (n.id === focusedNote ? " selected" : "");
           el.dataset.noteId = n.id;
           el.style.left = n.step * CELL_W + 1 + "px";
-          el.style.top = (ROLL_TOP - n.midi) * 24 + 3 + "px";
+          el.style.top = (ROLL_TOP - n.midi) * ROW_H + 3 + "px";
           el.style.width =
             Math.min(n.length, STEPS - n.step) * CELL_W - 3 + "px";
           el.style.opacity =
             (track.opacity ?? 1) * (ghost ? 0.35 : 0.4 + 0.6 * n.velocity);
+          el.style.height = ROW_H - 6 + "px";
           el.textContent = n.length >= 2 ? noteName(n.midi) : "";
           el.setAttribute(
             "aria-label",
@@ -658,6 +684,43 @@
     $("bar-ruler").style.transform = "translateX(-" + x + "px)";
     renderInspector();
     updateHistory();
+    PianoGestures.decorate({
+      grid: gridEl,
+      track: selectedTrack,
+      steps: function () {
+        return STEPS;
+      },
+      cell: function () {
+        return CELL_W;
+      },
+      row: function () {
+        return ROW_H;
+      },
+      top: function () {
+        return ROLL_TOP;
+      },
+      bottom: function () {
+        return ROLL_BOT;
+      },
+      quant: function () {
+        return +$("note-snap").value;
+      },
+      remember: remember,
+      cancelHistory: function () {
+        undoStack.pop();
+        updateHistory();
+      },
+      changed: function () {
+        touchProject();
+        renderDrums();
+      },
+      render: renderPianoRoll,
+      focused: focusedNote,
+      select: function (id) {
+        focusedNote = id;
+        renderInspector();
+      },
+    });
   }
   function renderInspector() {
     var box = $("note-inspector"),
@@ -757,6 +820,15 @@
   $("roll-scroll").addEventListener("scroll", function () {
     $("bar-ruler").style.transform = "translateX(-" + this.scrollLeft + "px)";
   });
+  $("piano-zoom-in").onclick = function () {
+    CELL_W = Math.min(80, CELL_W + 8);
+    renderPianoRoll();
+  };
+  $("piano-zoom-out").onclick = function () {
+    CELL_W = Math.max(24, CELL_W - 8);
+    renderPianoRoll();
+  };
+  PianoGestures.setup();
   function setPanel(panel) {
     activePanel = panel;
     ["piano", "drums", "mixer"].forEach(function (n) {
@@ -843,6 +915,7 @@
     if (!currentProject) return;
     sequencer.stop();
     updatePlayBtn();
+    MashupStudio.stop();
     currentProject.bars = +this.value;
     touchProject();
     renderPianoRoll();
@@ -878,6 +951,7 @@
     currentProject.tracks.push(copy);
     selectedTrackId = copy.id;
     focusedNote = null;
+    PianoGestures.reset();
     touchProject();
     refreshEditor();
     closeSheets();
@@ -945,9 +1019,7 @@
       kb.appendChild(b);
     });
     $("oct-label").textContent = "C" + octave;
-    ROLL_BOT = octave * 12;
-    ROLL_TOP = ROLL_BOT + 24;
-    if (currentProject) renderPianoRoll();
+    // Keyboard octave does not restrict the scrollable composition canvas.
   }
   function bindKey(el, midi) {
     el.addEventListener("pointerdown", function (e) {
@@ -1119,6 +1191,10 @@
   $("btn-play").addEventListener("click", async function () {
     if (!currentProject) return;
     engine.init();
+    if (currentProject.type === "mashup") {
+      await MashupStudio.togglePlay();
+      return;
+    }
     if (sequencer.playing) sequencer.stop();
     else {
       try {
@@ -1131,6 +1207,7 @@
     updatePlayBtn();
   });
   $("btn-stop").addEventListener("click", function () {
+    MashupStudio.stop();
     sequencer.stop();
     updatePlayBtn();
   });
@@ -1145,6 +1222,7 @@
   });
   function setBpm(v) {
     if (!currentProject) return;
+    MashupStudio.stop();
     currentProject.bpm = Math.max(40, Math.min(240, v));
     $("bpm-input").value = currentProject.bpm;
     touchProject();
@@ -1157,8 +1235,14 @@
   $("btn-studio-back").addEventListener("click", function () {
     sequencer.stop();
     updatePlayBtn();
-    showScreen("home");
-    renderProjects();
+    if (currentProject?.type === "mashup") {
+      MashupStudio.stop();
+      showScreen("mashup");
+      MashupStudio.render();
+    } else {
+      showScreen("home");
+      renderProjects();
+    }
   });
   $("btn-save").addEventListener("click", function () {
     saveProjects(true);
@@ -1166,6 +1250,10 @@
   });
   $("btn-export").addEventListener("click", async function () {
     if (!currentProject) return;
+    if (currentProject.type === "mashup") {
+      await MashupStudio.exportMix();
+      return;
+    }
     toast("Рендерю WAV…");
     try {
       var blob = await A.renderProjectToWav(currentProject, 1);
@@ -1196,6 +1284,11 @@
       autovocoder: false,
     };
     remember();
+    if (currentProject.type === "mashup") {
+      tr.kind = "notes";
+      tr.start = 0;
+      tr.clips = [];
+    }
     currentProject.tracks.push(tr);
     selectedTrackId = tr.id;
     touchProject();
@@ -1696,6 +1789,17 @@
     MashupStudio.leave();
     showScreen("home");
     renderProjects();
+  };
+  window.StudioEditor = {
+    openPattern: function (p, tr) {
+      currentProject = p;
+      selectedTrackId = tr.id;
+      focusedNote = null;
+      undoStack = [];
+      redoStack = [];
+      PianoGestures.reset();
+      enterStudio();
+    },
   };
   // ---------- Настройки ----------
   $("btn-settings").addEventListener("click", function () {

@@ -1713,3 +1713,324 @@ p {
   pointer-events: none;
   opacity: 0.65;
 }
+
+/* Direct editing workspace: reserve gestures on objects, keep blank canvas scrollable. */
+.arrange-tools,
+.selection-actions,
+.piano-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.arrange-tools {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.arrange-tools button,
+.selection-actions button,
+.piano-zoom button {
+  min-height: 38px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.arrange-tools button.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.selection-actions {
+  padding: 8px;
+  background: #293227;
+  border: 1px solid #64784b;
+  margin: 8px 0;
+  border-radius: 6px;
+}
+.selection-actions b {
+  font: 11px var(--mono);
+  margin-right: auto;
+}
+.selection-actions .danger,
+.edit-context .danger {
+  color: #ffaaa0;
+}
+.piano-zoom {
+  margin: 8px 0;
+  flex-wrap: nowrap;
+}
+.piano-zoom span {
+  flex: 1;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.piano-zoom button {
+  min-width: 40px;
+  font-size: 20px;
+}
+.precise-panel,
+.keyboard-drawer,
+.note-options {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 10px 0;
+  background: #191e22;
+}
+.precise-panel summary,
+.keyboard-drawer summary,
+.note-options summary {
+  padding: 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.precise-panel[open] summary,
+.note-options[open] summary {
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+.precise-panel .note-inspector,
+.precise-panel .clip-inspector {
+  border: 0;
+  margin: 0;
+}
+.edit-context {
+  position: fixed;
+  z-index: 300;
+  width: 224px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border: 1px solid #74815d;
+  border-radius: 10px;
+  background: #252c25;
+  box-shadow: 0 12px 40px #000a;
+}
+.edit-context button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 13px;
+}
+.edit-context button:hover {
+  background: #3b4830;
+}
+.edit-context button:disabled {
+  opacity: 0.35;
+}
+.audio-clip,
+.note-block:not(.ghost),
+.note-region {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  z-index: 5;
+  cursor: ew-resize;
+  touch-action: none;
+  pointer-events: auto !important;
+}
+.resize-handle.left {
+  left: 0;
+  border-right: 1px solid #d6e5b966;
+}
+.resize-handle.right {
+  right: 0;
+  border-left: 1px solid #d6e5b966;
+}
+.resize-handle:after {
+  content: "";
+  position: absolute;
+  top: 35%;
+  bottom: 35%;
+  left: 4px;
+  width: 2px;
+  background: #e7f2cebb;
+  border-radius: 2px;
+}
+.audio-clip > .resize-handle {
+  padding: 0;
+  overflow: visible;
+}
+.audio-clip > span:not(.resize-handle) {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+.note-block {
+  padding-left: 13px;
+  font-size: 10px;
+  cursor: grab;
+}
+.note-block .resize-handle {
+  width: 10px;
+}
+.note-block .resize-handle:after {
+  left: 3px;
+}
+.note-block:active,
+.audio-clip:active {
+  cursor: grabbing;
+}
+.selection-mode,
+.selection-mode .audio-lane,
+.selection-mode .roll-cell {
+  touch-action: none;
+  cursor: crosshair;
+}
+.time-selection,
+.selection-rectangle {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+  background: #d2e98a26;
+  border: 1px solid #d2e98a;
+}
+.time-selection {
+  top: 0;
+  bottom: 0;
+}
+.note-region {
+  position: absolute;
+  top: 9px;
+  height: 85px;
+  min-width: 75px;
+  padding: 5px 9px;
+  background: #273c4e;
+  border: 1px solid #8bb4d4;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: grab;
+  color: #d4e8f8;
+}
+.note-region > span {
+  display: block;
+  font: 10px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pattern-miniature {
+  height: 43px;
+  position: relative;
+  margin-top: 3px;
+  pointer-events: none;
+}
+.pattern-miniature i {
+  position: absolute;
+  height: 3px;
+  min-width: 2px;
+  background: #a9ccee;
+}
+.note-region .pattern-edit-label {
+  font-size: 10px;
+  opacity: 0.8;
+}
+.roll-wrap {
+  max-height: min(46vh, 420px);
+  min-height: 224px;
+}
+.roll-keys {
+  position: sticky;
+  left: 0;
+}
+.gesture-hint {
+  line-height: 1.6;
+}
+@media (max-width: 480px) {
+  .timeline-tools {
+    flex-wrap: wrap;
+  }
+  .piano-tools {
+    flex-wrap: wrap;
+  }
+  .roll-wrap {
+    max-height: 38vh;
+  }
+}
+.note-defaults-panel {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 10px 0;
+}
+.note-defaults-panel summary {
+  padding: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.note-defaults-panel .note-defaults {
+  padding: 10px;
+}
+.selection-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 6px;
+}
+.selection-actions b {
+  font-size: 10px;
+  min-width: 40px;
+}
+.selection-actions button {
+  padding: 6px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.piano-zoom {
+  margin: 3px 0;
+}
+.piano-zoom button {
+  min-height: 32px;
+  height: 32px;
+}
+.lane-view {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.lane-view button {
+  min-height: 25px;
+  font: 9px var(--mono);
+  padding: 2px 5px;
+}
+.timeline-line:not(.timeline-ruler) .lane-header {
+  min-height: 130px;
+}
+.timeline-line:not(.timeline-ruler) .audio-lane {
+  height: 130px;
+}
+.timeline-line .audio-clip,
+.timeline-line .note-region {
+  opacity: var(--track-opacity, 1);
+}
+.timeline-line.content-hidden .audio-clip,
+.timeline-line.content-hidden .note-region {
+  visibility: hidden;
+}
+.timeline-line.collapsed .lane-header {
+  min-height: 60px;
+}
+.timeline-line.collapsed .lane-controls,
+.timeline-line.collapsed .lane-header > input {
+  display: none;
+}
+.timeline-line.collapsed .audio-lane {
+  height: 60px;
+}
+.timeline-line.collapsed .audio-clip,
+.timeline-line.collapsed .note-region {
+  height: 42px;
+}
+.timeline-line.collapsed canvas,
+.timeline-line.collapsed .pattern-miniature {
+  display: none;
+}

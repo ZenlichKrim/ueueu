@@ -17,13 +17,13 @@
         <div class="logo" aria-label="UEUEU">u.</div>
         <div class="topbar-title">
           <h1>UEUEU<span class="wordmark-sub"> / STUDIO</span></h1>
-          <p>WORKSPACE / 03</p>
+          <p>WORKSPACE / 04</p>
         </div>
         <button class="icon-btn" id="btn-settings" title="Настройки">≡</button>
       </header>
 
       <div class="home-hero">
-        <div class="eyebrow">MOBILE WORKSTATION / 0.3</div>
+        <div class="eyebrow">MOBILE WORKSTATION / 0.4</div>
         <h2>Место для<br />твоего звука.</h2>
         <p>
           От первого паттерна до собственного звучания.<br />Без настройки
@@ -154,12 +154,44 @@
         <div class="edit-toolbar">
           <div class="tool-buttons">
             <button id="tool-draw" class="active" title="Карандаш">Ноты</button
-            ><button id="tool-erase" title="Ластик">Ластик</button>
+            ><button id="tool-select" title="Выделить область">Выделить</button
+            ><button id="tool-erase" title="Ластик">Стереть</button>
             <button id="undo" title="Отменить" aria-label="Отменить">↶</button
             ><button id="redo" title="Повторить" aria-label="Повторить">
               ↷
             </button>
           </div>
+
+          <div class="piano-zoom">
+            <button id="piano-zoom-out" aria-label="Уменьшить масштаб нот">
+              −</button
+            ><span id="piano-drag-status"
+              >Тяни край — длина. Тело ноты — перенос.</span
+            ><button id="piano-zoom-in" aria-label="Увеличить масштаб нот">
+              +
+            </button>
+          </div>
+        </div>
+        <div class="selection-actions" id="piano-selection-actions" hidden>
+          <b id="piano-selected-count"></b><button id="piano-copy">Копия</button
+          ><button id="piano-cut">Вырезать</button
+          ><button id="piano-paste">Вставить</button
+          ><button id="piano-delete" class="danger">Удалить</button>
+        </div>
+        <div class="roll-ruler">
+          <span>NOTE</span>
+          <div id="bar-ruler"></div>
+        </div>
+        <!-- Пиано-ролл: клавиши слева + сетка -->
+        <div class="roll-wrap">
+          <div class="roll-keys" id="roll-keys"></div>
+          <div class="roll-scroll" id="roll-scroll">
+            <div class="roll-grid" id="roll-grid"></div>
+            <div class="roll-playhead" id="roll-playhead"></div>
+          </div>
+        </div>
+        <details class="note-defaults-panel">
+          <summary>Сетка и параметры новых нот</summary>
           <div class="note-defaults">
             <label
               >СЕТКА
@@ -191,33 +223,28 @@
                 value="100"
             /></label>
           </div>
-        </div>
-        <div class="roll-ruler">
-          <span>NOTE</span>
-          <div id="bar-ruler"></div>
-        </div>
-        <!-- Пиано-ролл: клавиши слева + сетка -->
-        <div class="roll-wrap">
-          <div class="roll-keys" id="roll-keys"></div>
-          <div class="roll-scroll" id="roll-scroll">
-            <div class="roll-grid" id="roll-grid"></div>
-            <div class="roll-playhead" id="roll-playhead"></div>
-          </div>
-        </div>
-        <div id="note-inspector" class="note-inspector" hidden></div>
+        </details>
+        <details id="piano-precise" class="precise-panel">
+          <summary>Точные значения выбранной ноты</summary>
+          <div id="note-inspector" class="note-inspector" hidden></div>
+        </details>
         <div class="roll-hint muted">
-          Касание сетки — нота · касание ноты — длина, velocity и перенос
+          Край — длина · тело — перенос · удержание — меню · «Выделить» —
+          область
         </div>
 
         <!-- Клавиатура -->
-        <div class="keyboard-wrap">
-          <div class="kb-octave">
-            <button id="oct-down">−</button>
-            <span id="oct-label">C4</span>
-            <button id="oct-up">+</button>
+        <details class="keyboard-drawer">
+          <summary>Клавиатура</summary>
+          <div class="keyboard-wrap">
+            <div class="kb-octave">
+              <button id="oct-down">−</button>
+              <span id="oct-label">C4</span>
+              <button id="oct-up">+</button>
+            </div>
+            <div class="keyboard" id="keyboard"></div>
           </div>
-          <div class="keyboard" id="keyboard"></div>
-        </div>
+        </details>
       </div>
       <div id="panel-drums" hidden>
         <div class="section-head">
@@ -244,7 +271,7 @@
           + Дорожка</button
         ><button class="btn btn-ghost btn-small" id="btn-add-kit">
           + Drum kit</button
-        ><span class="muted small">Локальное сохранение · 0.3 alpha</span>
+        ><span class="muted small">Локальное сохранение · 0.4 alpha</span>
       </div>
     </section>
 
@@ -255,7 +282,7 @@
         <button id="mash-back" class="icon-btn" aria-label="Назад">←</button>
         <div class="topbar-title">
           <h1 id="mash-name">Мешап</h1>
-          <p>AUDIO ARRANGEMENT / 03</p>
+          <p>AUDIO + NOTES / 04</p>
         </div>
         <button
           id="mash-export"
@@ -291,10 +318,23 @@
       <div class="timeline-tools">
         <button id="mash-import" data-processing class="btn btn-primary">
           + Аудиофайл</button
-        ><button id="mash-add-track" class="btn">+ Дорожка</button
+        ><button id="mash-add-track" class="btn">+ Аудиодорожка</button
+        ><button id="mash-add-notes" class="btn">+ Ноты / бас</button
         ><label class="compact-field"
           ><input type="checkbox" id="mash-snap" checked /> Сетка 1/16</label
         >
+      </div>
+      <div class="arrange-tools">
+        <button id="mash-tool-move" class="active">Двигать</button
+        ><button id="mash-tool-select">Выделить</button
+        ><button id="mash-tool-erase">Стереть</button
+        ><button id="mash-paste" disabled>Вставить</button>
+      </div>
+      <div class="selection-actions" id="mash-selection-actions" hidden>
+        <b id="mash-selected-count"></b><button id="mash-copy">Копия</button
+        ><button id="mash-cut">Вырезать</button
+        ><button id="mash-delete" class="danger">Удалить</button
+        ><button id="mash-selected-split">Разрезать</button>
       </div>
       <input type="file" id="mash-file" accept="audio/*" hidden />
       <div class="timeline-tools">
@@ -313,96 +353,99 @@
             type="range"
             id="mash-zoom"
             min="12"
-            max="100"
+            max="160"
             step="2"
-            value="30"
+            value="60"
         /></label>
       </div>
-      <p class="muted small">
-        Клипы двигаются горизонтально. Обрезка, перенос на другую дорожку и
-        разрезание — в свойствах выбранного клипа. Листайте таймлайн вправо.
+      <p class="muted small gesture-hint">
+        Край — обрезка · тело — перенос между дорожками · удержание —
+        копия/удаление · «Выделить» — область
       </p>
       <div
         id="timeline-tracks"
         class="timeline-tracks"
         aria-label="Многодорожечный аудиотаймлайн"
       ></div>
-      <div class="clip-inspector" id="clip-inspector" hidden>
-        <div class="section-head">
-          <h3 id="clip-title">Аудиоклип</h3>
-          <button id="clip-delete" class="btn btn-danger">Удалить</button>
+      <details id="clip-precise" class="precise-panel">
+        <summary>Точные параметры клипа</summary>
+        <div class="clip-inspector" id="clip-inspector" hidden>
+          <div class="section-head">
+            <h3 id="clip-title">Аудиоклип</h3>
+            <button id="clip-delete" class="btn btn-danger">Удалить</button>
+          </div>
+          <p id="clip-length-info" class="muted small"></p>
+          <div class="clip-fields">
+            <label>Дорожка<select id="clip-track"></select></label>
+            <label
+              >Начало на таймлайне, с<input
+                type="number"
+                id="clip-start"
+                min="0"
+                max="180"
+                step="0.01"
+            /></label>
+            <label
+              >Обрезать слева, с<input
+                type="number"
+                id="clip-offset"
+                min="0"
+                max="180"
+                step="0.01"
+            /></label>
+            <label
+              >Длина из исходника, с<input
+                type="number"
+                id="clip-duration"
+                min="0.02"
+                max="180"
+                step="0.01"
+            /></label>
+            <label
+              >Скорость, ×<input
+                type="number"
+                id="clip-speed"
+                min="0.5"
+                max="2"
+                step="0.05"
+            /></label>
+            <label
+              >Тон, полутона<input
+                type="number"
+                id="clip-pitch"
+                min="-24"
+                max="24"
+                step="1"
+            /></label>
+            <label
+              >Плавный вход, с<input
+                type="number"
+                id="clip-fadeIn"
+                min="0"
+                max="10"
+                step="0.01"
+            /></label>
+            <label
+              >Плавный выход, с<input
+                type="number"
+                id="clip-fadeOut"
+                min="0"
+                max="10"
+                step="0.01"
+            /></label>
+          </div>
+          <div class="hero-row">
+            <button id="clip-split" class="btn">Разрезать у курсора</button
+            ><button id="clip-duplicate" class="btn">Дублировать клип</button>
+          </div>
+          <p class="muted small">
+            Обрезка не меняет исходный файл. Скорость и тон обрабатываются
+            отдельно гранулярным методом; возможны артефакты. Предел таймлайна —
+            180 секунд.
+          </p>
         </div>
-        <p id="clip-length-info" class="muted small"></p>
-        <div class="clip-fields">
-          <label>Дорожка<select id="clip-track"></select></label>
-          <label
-            >Начало на таймлайне, с<input
-              type="number"
-              id="clip-start"
-              min="0"
-              max="180"
-              step="0.01"
-          /></label>
-          <label
-            >Обрезать слева, с<input
-              type="number"
-              id="clip-offset"
-              min="0"
-              max="180"
-              step="0.01"
-          /></label>
-          <label
-            >Длина из исходника, с<input
-              type="number"
-              id="clip-duration"
-              min="0.02"
-              max="180"
-              step="0.01"
-          /></label>
-          <label
-            >Скорость, ×<input
-              type="number"
-              id="clip-speed"
-              min="0.5"
-              max="2"
-              step="0.05"
-          /></label>
-          <label
-            >Тон, полутона<input
-              type="number"
-              id="clip-pitch"
-              min="-24"
-              max="24"
-              step="1"
-          /></label>
-          <label
-            >Плавный вход, с<input
-              type="number"
-              id="clip-fadeIn"
-              min="0"
-              max="10"
-              step="0.01"
-          /></label>
-          <label
-            >Плавный выход, с<input
-              type="number"
-              id="clip-fadeOut"
-              min="0"
-              max="10"
-              step="0.01"
-          /></label>
-        </div>
-        <div class="hero-row">
-          <button id="clip-split" class="btn">Разрезать у курсора</button
-          ><button id="clip-duplicate" class="btn">Дублировать клип</button>
-        </div>
-        <p class="muted small">
-          Обрезка не меняет исходный файл. Скорость и тон обрабатываются
-          отдельно гранулярным методом; возможны артефакты. Предел таймлайна —
-          180 секунд.
-        </p>
-      </div>
-      <details class="contour-panel" open>
+      </details>
+      <details class="contour-panel">
         <summary>
           Перенос высоты и движения звука
           <span class="experimental">ЭКСПЕРИМЕНТ</span>
@@ -553,7 +596,7 @@
           Удалить все проекты
         </button>
         <p class="muted small center">
-          UEUEU Studio 0.3 alpha · Сделано с любовью к музыке
+          UEUEU Studio 0.4 alpha · Сделано с любовью к музыке
         </p>
       </div>
     </section>
@@ -717,6 +760,24 @@
       ><button id="duplicate-track" class="btn">Дублировать дорожку</button
       ><button id="sheet-project-close" class="btn">Закрыть</button>
     </div>
+    <div class="sheet" id="sheet-note-track" hidden>
+      <h3>Нотная дорожка в мешапе</h3>
+      <p class="muted small">
+        Пиши бас или мелодию параллельно аудиоклипам. Звуки — записанные
+        инструменты.
+      </p>
+      <label class="field"
+        >Название<input id="new-note-track-name" value="Бас" /></label
+      ><label class="field"
+        >Инструмент<select id="new-note-track-instrument"></select
+      ></label>
+      <div class="sheet-actions">
+        <button class="btn" id="note-track-cancel">Отмена</button
+        ><button class="btn btn-primary" id="note-track-create">
+          Добавить и писать
+        </button>
+      </div>
+    </div>
     <div class="toast" id="toast" hidden></div>
 
     <script src="native.js"></script>
@@ -725,6 +786,8 @@
     <script src="audio.js"></script>
     <script src="presets.js"></script>
     <script src="audio-lab.js"></script>
+    <script src="direct-edit.js"></script>
+    <script src="piano-gestures.js"></script>
     <script src="mashup.js"></script>
     <script src="app.js"></script>
   </body>

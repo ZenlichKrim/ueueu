@@ -54,13 +54,11 @@ test("Visible multi-row categories filter recordings in both library and picker"
 }) => {
   const errors = await load(page);
   await page.locator('[data-nav="instruments"]').click();
-  const layout = await page
-    .locator("#instr-cats")
-    .evaluate((e) => ({
-      display: getComputedStyle(e).display,
-      scroll: e.scrollWidth,
-      width: e.clientWidth,
-    }));
+  const layout = await page.locator("#instr-cats").evaluate((e) => ({
+    display: getComputedStyle(e).display,
+    scroll: e.scrollWidth,
+    width: e.clientWidth,
+  }));
   expect(layout.display).toBe("grid");
   expect(layout.scroll).toBeLessThanOrEqual(layout.width + 1);
   await page
@@ -96,6 +94,7 @@ test("Audio arrangement imports multiple tracks, trims/moves/splits clips, persi
   await upload(page, files.reference, "reference.wav");
   await expect(page.locator(".audio-clip")).toHaveCount(2);
   await expect(page.locator(".audio-lane")).toHaveCount(2);
+  await page.locator("#clip-precise > summary").click();
   await page.locator("#clip-start").fill(".5");
   await page.locator("#clip-start").press("Tab");
   await page.locator("#clip-offset").fill(".1");
@@ -151,6 +150,7 @@ test("Contour processing analyzes two clips and creates a non-destructive record
   const ids = await page.evaluate(() =>
     MashupStudio.getProject().audioTracks.map((t) => t.clips[0].id),
   );
+  await page.locator(".contour-panel > summary").click();
   await page.locator("#match-source").selectOption(ids[0]);
   await page.locator("#match-reference").selectOption(ids[1]);
   await page.locator("#match-apply").click();
