@@ -1,7 +1,7 @@
 {
   "name": "ueueu-studio",
-  "version": "0.2.0-alpha",
-  "description": "UEUEU Studio — мобильная студия в духе FL Studio: дорожки, пиано-ролл, готовые инструменты и вокодер.",
+  "version": "0.3.0-alpha",
+  "description": "UEUEU Studio — recorded instruments, polyphonic piano roll and multi-track audio arrangement with experimental pitch-contour transfer.",
   "private": true,
   "scripts": {
     "dev": "python3 -m http.server 3000 --directory www",

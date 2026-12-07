@@ -22,6 +22,17 @@
     return notes(track).filter((n) => n.step === step);
   }
   function migrate(project) {
+    if (project.type === "vocoder") {
+      project.type = "mashup";
+      project.legacyVocoder = true;
+      project.audioTracks = project.audioTracks || [];
+      const padIds = (project.vocState?.pads || [])
+        .map((p) => p.bufferId)
+        .filter(Boolean);
+      if (project.voiceId) padIds.push(project.voiceId);
+      if (!project.legacyAssets) project.legacyAssets = [...new Set(padIds)];
+    }
+    project.audioTracks = project.audioTracks || [];
     project.bars = project.bars || 4;
     project.swing = project.swing || 0;
     project.tracks.forEach(notes);

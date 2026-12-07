@@ -697,12 +697,15 @@
   function instrumentCategories() {
     var seen = {},
       out = ["Все"];
-    INSTRUMENTS.forEach(function (it) {
+    INSTRUMENTS.filter(function (it) {
+      return it.recorded;
+    }).forEach(function (it) {
       if (!seen[it.cat]) {
         seen[it.cat] = 1;
         out.push(it.cat);
       }
     });
+    out.push("Мои записи");
     return out;
   }
 
@@ -982,7 +985,17 @@
     if (track.vocoder && track.autovocoder)
       this.setTrackCarrier(track, [midi, midi + 4, midi + 7]);
   };
+  Engine.prototype.stopPreview = function () {
+    clearTimeout(this.previewTimer);
+    if (this.previewSource) {
+      try {
+        this.previewSource.stop();
+      } catch (e) {}
+      this.previewSource = null;
+    }
+  };
   Engine.prototype.preview = function (instrumentId, midi) {
+    this.stopPreview();
     var ctx = this.init();
     var t = ctx.currentTime + 0.02;
     var track = {
@@ -1007,11 +1020,12 @@
         src.connect(g);
         g.connect(this.master);
         src.start(t);
-        src.stop(t + 1);
+        src.stop(t + 3);
+        this.previewSource = src;
         return;
       }
     }
-    findInstrument(instrumentId).play(
+    this.previewSource = findInstrument(instrumentId).play(
       ctx,
       this.master,
       midi || 60,
@@ -1019,6 +1033,10 @@
       0.5,
       0.9,
     );
+    var self = this;
+    this.previewTimer = setTimeout(function () {
+      self.stopPreview();
+    }, 3000);
   };
   Engine.prototype.click = function (time, accent) {
     var ctx = this.init();
@@ -1114,6 +1132,13 @@
                 organ: "Орган",
                 xylophone: "Ксилофон",
                 saxophone: "Саксофон",
+                contrabass: "Контрабас",
+                "french-horn": "Валторна",
+                "guitar-electric": "Электрогитара",
+                "guitar-nylon": "Нейлоновая гитара",
+                harmonium: "Фисгармония",
+                trombone: "Тромбон",
+                tuba: "Туба",
               };
               it = {
                 id: id,
@@ -1123,6 +1148,21 @@
               };
               INSTRUMENTS.push(it);
             }
+            it.cat =
+              {
+                piano: "Клавишные",
+                organ: "Клавишные",
+                harmonium: "Клавишные",
+                electric_bass: "Басы",
+                contrabass: "Басы",
+                violin: "Струнные",
+                cello: "Струнные",
+                guitar: "Струнные",
+                "guitar-electric": "Струнные",
+                "guitar-nylon": "Струнные",
+                harp: "Струнные",
+                xylophone: "Ударные",
+              }[id] || "Духовые";
             it.desc =
               "Записанный инструмент · " + buffers.length + " опорных сэмпла";
             it.recorded = true;
@@ -1145,7 +1185,57 @@
               g.connect(dest);
               src.start(t);
               src.stop(end + 0.09);
+              return src;
             };
+          }),
+        );
+      })
+      .then(async function () {
+        var response = await fetch("samples/recordings.json");
+        if (!response.ok) throw Error("Не загружен банк записей");
+        var list = await response.json();
+        await Promise.all(
+          list.map(async function (item) {
+            var r = await fetch(item.file);
+            if (!r.ok) throw Error("Не загружен " + item.name);
+            var buffer = await ctx.decodeAudioData(await r.arrayBuffer());
+            var existing = INSTRUMENTS.find(function (i) {
+              return i.id === item.id;
+            });
+            var it = {
+              id: item.id,
+              name: item.name,
+              cat: item.cat,
+              icon: item.cat.slice(0, 2).toUpperCase(),
+              recorded: true,
+              desc:
+                "Аудиозапись · " +
+                item.license +
+                " · " +
+                (item.source.includes("virtuosity")
+                  ? item.original.includes("/perc/")
+                    ? "VSCO / Virtuosity"
+                    : "Austin McMahon / Virtuosity"
+                  : "OLPC Berklee"),
+              play: function (context, dest, midi, t, dur, vel) {
+                var src = context.createBufferSource();
+                src.buffer = buffer;
+                src.playbackRate.value = Math.pow(2, (midi - item.root) / 12);
+                var gain = context.createGain();
+                gain.gain.value = 0.75 * vel;
+                if (item.cat === "Атмосферы" || item.cat === "Текстуры") {
+                  gain.gain.setValueAtTime(0.75 * vel, t);
+                  gain.gain.setTargetAtTime(0, t + dur, 0.02);
+                  src.stop(t + dur + 0.12);
+                }
+                src.connect(gain);
+                gain.connect(dest);
+                src.start(t);
+                return src;
+              },
+            };
+            if (existing) Object.assign(existing, it);
+            else INSTRUMENTS.push(it);
           }),
         );
       })
@@ -1397,6 +1487,11 @@
 
   global.UEUEU = {
     engine: engine,
+    catalog: function () {
+      return INSTRUMENTS.filter(function (i) {
+        return i.recorded;
+      });
+    },
     Sequencer: Sequencer,
     Vocoder: Vocoder,
     INSTRUMENTS: INSTRUMENTS,

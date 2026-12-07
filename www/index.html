@@ -17,13 +17,13 @@
         <div class="logo" aria-label="UEUEU">u.</div>
         <div class="topbar-title">
           <h1>UEUEU<span class="wordmark-sub"> / STUDIO</span></h1>
-          <p>WORKSPACE / 02</p>
+          <p>WORKSPACE / 03</p>
         </div>
         <button class="icon-btn" id="btn-settings" title="Настройки">≡</button>
       </header>
 
       <div class="home-hero">
-        <div class="eyebrow">MOBILE WORKSTATION / 0.2</div>
+        <div class="eyebrow">MOBILE WORKSTATION / 0.3</div>
         <h2>Место для<br />твоего звука.</h2>
         <p>
           От первого паттерна до собственного звучания.<br />Без настройки
@@ -34,7 +34,7 @@
         </button>
         <div class="hero-row">
           <button class="btn btn-ghost" id="btn-new-vocoder">
-            Вокодер / Мешап
+            Мешап / Аудио
           </button>
           <button class="btn btn-ghost" id="btn-browse-instruments">
             Библиотека звука
@@ -59,7 +59,7 @@
       <div class="library-banner">
         <div class="eyebrow">SOUND LIBRARY</div>
         <h3 id="home-sound-count">Готовые инструменты</h3>
-        <p>Ударные · басы · пэды · дроны · кислота · индустриальные текстуры</p>
+        <p>Ударные · струнные · духовые · механика · записанные текстуры</p>
         <div class="wave-decoration" aria-hidden="true">
           ▂ ▄ ▆ ▃ █ ▅ ▂ ▇ ▄ ▆ ▂ ▅ ▃ ▇ ▂ ▄ ▆ ▃ █ ▅
         </div>
@@ -244,152 +244,208 @@
           + Дорожка</button
         ><button class="btn btn-ghost btn-small" id="btn-add-kit">
           + Drum kit</button
-        ><span class="muted small">Локальное сохранение · 0.2 alpha</span>
+        ><span class="muted small">Локальное сохранение · 0.3 alpha</span>
       </div>
     </section>
 
     <!-- ============ ЭКРАН: ВОКОДЕР / МЕШАП ============ -->
-    <section id="screen-vocoder" class="screen">
-      <header class="topbar">
-        <button class="icon-btn" id="btn-vocoder-back">←</button>
+    <!-- Source fragment used to assemble index.html; no network/template runtime. -->
+    <section id="screen-mashup" class="screen">
+      <header class="topbar studio-top">
+        <button id="mash-back" class="icon-btn" aria-label="Назад">←</button>
         <div class="topbar-title">
-          <h1>Вокодер / Мешап</h1>
-          <p>Голос + синтезатор · скорость и тональность</p>
+          <h1 id="mash-name">Мешап</h1>
+          <p>AUDIO ARRANGEMENT / 03</p>
         </div>
         <button
+          id="mash-export"
+          data-processing
           class="icon-btn"
-          id="btn-vocoder-export"
-          title="Записать и скачать"
+          title="Экспорт микса в WAV"
         >
-          REC
+          WAV
         </button>
       </header>
-
-      <div class="voc-hero">
-        <div class="voc-status" id="voc-status">Вокодер выключен</div>
-        <button class="btn btn-primary btn-big" id="btn-voc-toggle">
-          Включить вокодер
-        </button>
-        <div class="hero-row">
-          <button class="btn btn-ghost" id="btn-mic">Микрофон</button>
-          <button class="btn btn-ghost" id="btn-voice-file">Файл голоса</button>
-        </div>
-        <input type="file" id="voice-file-input" accept="audio/*" hidden />
-        <div id="voice-file-name" class="muted center"></div>
-        <div class="hero-row">
-          <button class="btn btn-ghost" id="btn-voice-play">
-            ▶ Проиграть голос
-          </button>
-          <button class="btn btn-ghost" id="btn-voice-stop">■ Стоп</button>
-        </div>
+      <div class="transport">
+        <button
+          id="mash-play"
+          data-processing
+          class="btn-play"
+          aria-label="Воспроизвести микс"
+        >
+          ▶</button
+        ><button id="mash-stop" class="btn-mini" aria-label="Стоп микса">
+          ■</button
+        ><label class="compact-field"
+          >BPM
+          <input
+            id="mash-bpm"
+            type="number"
+            min="40"
+            max="240"
+            value="120" /></label
+        ><span id="mash-time" class="mono">0.00 s</span
+        ><button id="mash-undo" aria-label="Отменить">↶</button
+        ><button id="mash-redo" aria-label="Повторить">↷</button>
       </div>
-
-      <div class="section">
-        <h3>Несущий звук (синтезатор)</h3>
-        <div class="chips" id="carrier-wave">
-          <button data-wave="sawtooth" class="chip active">Пила</button>
-          <button data-wave="square" class="chip">Квадрат</button>
-          <button data-wave="triangle" class="chip">Треугольник</button>
-          <button data-wave="sine" class="chip">Синус</button>
+      <div class="timeline-tools">
+        <button id="mash-import" data-processing class="btn btn-primary">
+          + Аудиофайл</button
+        ><button id="mash-add-track" class="btn">+ Дорожка</button
+        ><label class="compact-field"
+          ><input type="checkbox" id="mash-snap" checked /> Сетка 1/16</label
+        >
+      </div>
+      <input type="file" id="mash-file" accept="audio/*" hidden />
+      <div class="timeline-tools">
+        <label class="compact-field"
+          >Курсор, с
+          <input
+            type="number"
+            id="mash-cursor"
+            min="0"
+            max="180"
+            step="0.01"
+            value="0" /></label
+        ><label class="compact-field"
+          >Масштаб
+          <input
+            type="range"
+            id="mash-zoom"
+            min="12"
+            max="100"
+            step="2"
+            value="30"
+        /></label>
+      </div>
+      <p class="muted small">
+        Клипы двигаются горизонтально. Обрезка, перенос на другую дорожку и
+        разрезание — в свойствах выбранного клипа. Листайте таймлайн вправо.
+      </p>
+      <div
+        id="timeline-tracks"
+        class="timeline-tracks"
+        aria-label="Многодорожечный аудиотаймлайн"
+      ></div>
+      <div class="clip-inspector" id="clip-inspector" hidden>
+        <div class="section-head">
+          <h3 id="clip-title">Аудиоклип</h3>
+          <button id="clip-delete" class="btn btn-danger">Удалить</button>
         </div>
-        <div class="chips" id="carrier-chord">
-          <button data-chord="major" class="chip active">Мажор</button>
-          <button data-chord="minor" class="chip">Минор</button>
-          <button data-chord="power" class="chip">Пауэр</button>
-          <button data-chord="seven" class="chip">Септаккорд</button>
-          <button data-chord="arp" class="chip">Октавный аккорд</button>
-        </div>
-        <div class="sliders">
+        <p id="clip-length-info" class="muted small"></p>
+        <div class="clip-fields">
+          <label>Дорожка<select id="clip-track"></select></label>
           <label
-            >Тональность (полутона)
-            <input
-              type="range"
-              id="voc-pitch"
-              min="-12"
-              max="12"
-              value="0"
-            /><span id="voc-pitch-val">0</span></label
-          >
+            >Начало на таймлайне, с<input
+              type="number"
+              id="clip-start"
+              min="0"
+              max="180"
+              step="0.01"
+          /></label>
           <label
-            >Скорость голоса
-            <input
-              type="range"
-              id="voc-speed"
+            >Обрезать слева, с<input
+              type="number"
+              id="clip-offset"
+              min="0"
+              max="180"
+              step="0.01"
+          /></label>
+          <label
+            >Длина из исходника, с<input
+              type="number"
+              id="clip-duration"
+              min="0.02"
+              max="180"
+              step="0.01"
+          /></label>
+          <label
+            >Скорость, ×<input
+              type="number"
+              id="clip-speed"
               min="0.5"
               max="2"
               step="0.05"
-              value="1"
-            /><span id="voc-speed-val">1.00×</span></label
-          >
+          /></label>
           <label
-            >Полос вокодера
-            <input
-              type="range"
-              id="voc-bands"
-              min="4"
-              max="16"
-              step="2"
-              value="12"
-            /><span id="voc-bands-val">12</span></label
-          >
+            >Тон, полутона<input
+              type="number"
+              id="clip-pitch"
+              min="-24"
+              max="24"
+              step="1"
+          /></label>
           <label
-            >Чувствительность
-            <input
-              type="range"
-              id="voc-sens"
-              min="0.2"
-              max="3"
-              step="0.1"
-              value="1"
-            /><span id="voc-sens-val">1.0</span></label
-          >
-          <label
-            >Реверб
-            <input
-              type="range"
-              id="voc-reverb"
+            >Плавный вход, с<input
+              type="number"
+              id="clip-fadeIn"
               min="0"
-              max="1"
-              step="0.05"
-              value="0.25"
-            /><span id="voc-reverb-val">25%</span></label
-          >
+              max="10"
+              step="0.01"
+          /></label>
           <label
-            >Дисторшн
-            <input
-              type="range"
-              id="voc-dist"
+            >Плавный выход, с<input
+              type="number"
+              id="clip-fadeOut"
               min="0"
-              max="1"
-              step="0.05"
-              value="0"
-            /><span id="voc-dist-val">0%</span></label
-          >
+              max="10"
+              step="0.01"
+          /></label>
         </div>
-      </div>
-
-      <div class="section">
-        <h3>Мешап-пэды</h3>
-        <p class="muted small">
-          Загрузи свои звуки или возьми готовые инструменты — жми пэд, чтобы
-          играть. Каждый пэд можно прогнать через вокодер. Повторное нажатие на
-          загруженный пэд останавливает его; кнопка «Стоп» сверху останавливает
-          все загруженные звуки.
-        </p>
-        <div class="pads" id="pads"></div>
-      </div>
-
-      <div class="section">
-        <h3>Запись результата</h3>
-        <p class="muted small">
-          Нажми «Запись», играй / говори, затем «Стоп» — получишь WAV.
-        </p>
         <div class="hero-row">
-          <button class="btn btn-ghost" id="btn-voc-rec">Запись</button>
-          <button class="btn btn-ghost" id="btn-voc-rec-stop">
-            ■ Стоп и скачать
-          </button>
+          <button id="clip-split" class="btn">Разрезать у курсора</button
+          ><button id="clip-duplicate" class="btn">Дублировать клип</button>
         </div>
+        <p class="muted small">
+          Обрезка не меняет исходный файл. Скорость и тон обрабатываются
+          отдельно гранулярным методом; возможны артефакты. Предел таймлайна —
+          180 секунд.
+        </p>
+      </div>
+      <details class="contour-panel" open>
+        <summary>
+          Перенос высоты и движения звука
+          <span class="experimental">ЭКСПЕРИМЕНТ</span>
+        </summary>
+        <p class="muted small">
+          Выберите два клипа: исходник, чей тембр оставить, и образец, чьи ноты
+          и подъёмы/спады высоты повторить. Результат получит длительность
+          образца и появится на новой дорожке.
+        </p>
+        <div class="clip-fields">
+          <label>Исходник / тембр<select id="match-source"></select></label
+          ><label
+            >Образец / мелодия<select id="match-reference"></select
+          ></label>
+        </div>
+        <label class="check-row"
+          ><input type="checkbox" id="match-envelope" checked /> Повторить
+          динамику громкости образца</label
+        >
+        <div class="contour-graphs">
+          <div>
+            <span>ИСХОДНИК</span
+            ><canvas id="source-contour" width="500" height="90"></canvas>
+          </div>
+          <div>
+            <span>ОБРАЗЕЦ</span
+            ><canvas id="reference-contour" width="500" height="90"></canvas>
+          </div>
+        </div>
+        <button id="match-apply" data-processing class="btn btn-primary">
+          Анализировать и перенести контур
+        </button>
+        <p class="muted small">
+          До 30 секунд на клип. Только одиночный голос или одноголосный
+          инструмент с различимой высотой. Это не роботизированный вокодер.
+          Аккорды, ударные, шум и полные песни ненадёжны. Длительность
+          подгоняется равномерно: точного совпадения слов, ударов и тембра не
+          гарантируется; форманты не сохраняются.
+        </p>
+      </details>
+      <div class="processing-status">
+        <p id="mash-status" role="status">Готово к работе</p>
+        <button id="mash-cancel" class="btn" hidden>Отменить обработку</button>
       </div>
     </section>
 
@@ -399,23 +455,28 @@
         <button class="icon-btn" id="btn-instruments-back">←</button>
         <div class="topbar-title">
           <h1>Инструменты</h1>
-          <p>Все готовы — ничего настраивать не надо</p>
+          <p>Записи инструментов и реальных предметов</p>
         </div>
+        <button class="btn btn-small" id="btn-preview-stop">Стоп</button>
       </header>
       <div class="library-tools">
         <input
           type="search"
           id="instrument-search"
-          placeholder="Поиск: bass, kick, drone…"
+          placeholder="Поиск: бочка, металл, гитара…"
           aria-label="Поиск инструментов"
         /><select id="instrument-source" aria-label="Источник звука">
-          <option value="all">Все звуки</option>
+          <option value="all">Все записи</option>
           <option value="recorded">Записанные</option>
-          <option value="synth">Синтез / модель</option>
         </select>
       </div>
       <p id="instrument-count" class="muted small"></p>
-      <div class="chips" id="instr-cats"></div>
+      <h3 class="category-heading">Категории записей</h3>
+      <div
+        class="category-grid"
+        id="instr-cats"
+        aria-label="Категории звуков"
+      ></div>
       <div id="instruments-list" class="instruments-list"></div>
       <div class="section">
         <h3>Свой звук</h3>
@@ -463,47 +524,27 @@
         >
       </div>
       <div class="section">
-        <h3>Помощь</h3>
-        <div class="tips">
-          <div class="tip">
-            <span>?</span>
-            <p>
-              <b>Мелодия:</b> ставь ноты в сетку, играй на клавишах, меняй
-              инструменты у дорожек, крути громкость и эффекты.
-            </p>
-          </div>
-          <div class="tip">
-            <span>?</span>
-            <p>
-              <b>Вокодер:</b> включи микрофон или загрузи голос, выбери
-              синтезатор и аккорд — говори в микрофон и слушай робот-голос.
-            </p>
-          </div>
-          <div class="tip">
-            <span>?</span>
-            <p>
-              <b>Мешап:</b> нагрузи звуки на пэды, меняй скорость и тональность
-              каждого — идеально для ремиксов.
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="section">
-        <h3>О версии и звуках</h3>
+        <h3>Два типа проекта</h3>
         <p class="muted small">
-          Версия 0.2: 1–16 тактов, аккорды, длина и velocity нот, swing,
-          пошаговый ритм и микшер. Скорость сэмплов меняет и высоту звука —
-          независимого time-stretch пока нет. Для экспорта дорожек с вокодером
-          используй запись в реальном времени на экране «Вокодер». Записанные
-          инструменты и синтетические пресеты отмечены отдельно. Механические
-          звуки пока моделируются, не записаны с настоящих труб.
+          Мелодия — пиано-ролл и записанные инструменты. Мешап / Аудио —
+          горизонтальные дорожки, импорт клипов, обрезка, наложение, скорость,
+          тон и экспорт микса.
         </p>
+        <h3>Перенос мелодии</h3>
         <p class="muted small">
-          40 записей, 13 инструментов из tonejs-instruments, Nicholaus P.
-          Brosowsky (2018), CC BY 3.0. Воспроизведение с транспонированием и
-          огибающей. Источники: VSCO / Versilian Studios, flcellogrl (cello),
-          University of Iowa, Karoryfer.
-          <a href="licenses/credits.html">Лицензии и атрибуция</a>
+          Внутри мешапа есть экспериментальный перенос мелодической высоты и её
+          движения с одного клипа на другой. Не путать с роботизированным
+          вокодером старой версии. Только одноголосные записи до 30 секунд;
+          точное совпадение произвольных песен не гарантируется.
+        </p>
+        <h3>Источники звуков</h3>
+        <p class="muted small">
+          Основная библиотека содержит только аудиозаписи: 20 мелодических
+          инструментов (61 опорный сэмпл) и 24 записи ударных, предметов и
+          атмосфер. Библиотека не подменяет настоящие звуки осцилляторами.
+          Синтетические пресеты 0.2 скрыты; старые проекты могут по-прежнему
+          использовать их.
+          <a href="licenses/credits.html">Источники и лицензии</a>.
         </p>
       </div>
       <div class="section">
@@ -512,7 +553,7 @@
           Удалить все проекты
         </button>
         <p class="muted small center">
-          UEUEU Studio 0.2 alpha · Сделано с любовью к музыке
+          UEUEU Studio 0.3 alpha · Сделано с любовью к музыке
         </p>
       </div>
     </section>
@@ -523,7 +564,7 @@
         <span>Проекты</span>
       </button>
       <button data-nav="studio" class="nav-btn"><span>Студия</span></button>
-      <button data-nav="vocoder" class="nav-btn"><span>Вокодер</span></button>
+      <button data-nav="mashup" class="nav-btn"><span>Мешап</span></button>
       <button data-nav="instruments" class="nav-btn">
         <span>Инструменты</span>
       </button>
@@ -551,12 +592,12 @@
             <b>Мелодия</b>
             <small>Дорожки, клавиши, сетка нот. Для треков и битов.</small>
           </button>
-          <button class="type-card" data-type="vocoder">
+          <button class="type-card" data-type="mashup">
             <span class="tc-icon">/</span>
-            <b>Вокодер / Мешап</b>
+            <b>Мешап / Аудио</b>
             <small
-              >Голос + синтезатор, скорость и тональность. Для вокодеров и
-              ремиксов.</small
+              >Горизонтальные аудиодорожки, клипы и перенос мелодического
+              контура.</small
             >
           </button>
         </div>
@@ -580,7 +621,12 @@
         placeholder="Найти инструмент"
         aria-label="Поиск в выборе инструмента"
       />
-      <div class="chips" id="picker-cats"></div>
+      <h3 class="category-heading">Категории</h3>
+      <div
+        class="category-grid"
+        id="picker-cats"
+        aria-label="Категории в выборе инструмента"
+      ></div>
       <div id="picker-list" class="picker-list"></div>
       <div class="sheet-actions">
         <button class="btn btn-ghost" id="picker-cancel">Отмена</button>
@@ -640,11 +686,11 @@
         ><input type="checkbox" id="ts-distortion" /> Дисторшн (грязный
         звук)</label
       >
-      <label class="check-row"
+      <label class="check-row" hidden
         ><input type="checkbox" id="ts-vocoder" /> Вокодер на этой
         дорожке</label
       >
-      <label class="check-row"
+      <label class="check-row" hidden
         ><input type="checkbox" id="ts-autovocoder" /> Автовокодер (аккорд
         следует за нотами)</label
       >
@@ -678,6 +724,8 @@
     <script src="model.js"></script>
     <script src="audio.js"></script>
     <script src="presets.js"></script>
+    <script src="audio-lab.js"></script>
+    <script src="mashup.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

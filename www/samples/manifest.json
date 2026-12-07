@@ -64,5 +64,40 @@
     "Cs3",
     "C4",
     "C5"
+  ],
+  "contrabass": [
+    "C2",
+    "E3",
+    "B3"
+  ],
+  "french-horn": [
+    "C2",
+    "C4",
+    "D5"
+  ],
+  "guitar-electric": [
+    "C3",
+    "C4",
+    "C5"
+  ],
+  "guitar-nylon": [
+    "Cs3",
+    "Cs4",
+    "Cs5"
+  ],
+  "harmonium": [
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "trombone": [
+    "C3",
+    "C4",
+    "F3"
+  ],
+  "tuba": [
+    "F1",
+    "F2",
+    "F3"
   ]
 }

@@ -3,9 +3,8 @@ async function load(page) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await page.waitForFunction(
-    () => window.UEUEU?.INSTRUMENTS.filter((i) => i.recorded).length === 13,
-  );
+  await page.waitForFunction(() => window.UEUEU?.catalog().length === 44);
+  await page.evaluate(() => StudioReady);
   return errors;
 }
 async function project(page, type = "melody", name = "Тестовый трек") {
@@ -94,9 +93,7 @@ test("All instrument presets render finite non-silent audio", async ({
   }
   expect(errors).toEqual([]);
 });
-test("Imported audio survives restart and vocoder settings stay project-specific", async ({
-  page,
-}) => {
+test("Imported audio survives restart in IndexedDB", async ({ page }) => {
   const errors = await load(page);
   const wave = await page.evaluate(async () => {
     const c = new OfflineAudioContext(1, 44100, 44100),
@@ -118,24 +115,6 @@ test("Imported audio survives restart and vocoder settings stay project-specific
   await page.waitForFunction(
     () => Object.keys(UEUEU.engine.samples).length === 1,
   );
-  await project(page, "vocoder", "Первый вокодер");
-  await page.locator("#voc-pitch").evaluate((e) => {
-    e.value = 5;
-    e.dispatchEvent(new Event("input"));
-    e.dispatchEvent(new Event("change"));
-  });
-  await page.locator("#btn-voc-toggle").click();
-  await expect(page.locator("#voc-status")).toHaveClass(/on/);
-  await page.locator("#btn-voc-toggle").click();
-  await page.locator("#btn-vocoder-back").click();
-  await project(page, "vocoder", "Второй вокодер");
-  await expect(page.locator("#voc-pitch")).toHaveValue("0");
-  await page.locator("#btn-vocoder-back").click();
-  await page
-    .locator(".project-card")
-    .filter({ hasText: "Первый вокодер" })
-    .click();
-  await expect(page.locator("#voc-pitch")).toHaveValue("5");
   expect(errors).toEqual([]);
 });
 test("Vocoder carries a real-time modulator; distortion can be toggled repeatedly", async ({
@@ -196,11 +175,11 @@ test("Bottom navigation keeps project types separate", async ({ page }) => {
   await expect(page.locator("#studio-project-name")).toHaveText(
     "Тестовый трек",
   );
-  await page.locator('[data-nav="vocoder"]').click();
+  await page.locator('[data-nav="mashup"]').click();
   await expect(page.locator("#sheet-new-project")).toBeVisible();
   await expect(page.locator(".type-card.active")).toHaveAttribute(
     "data-type",
-    "vocoder",
+    "mashup",
   );
   await page.locator("#np-create").click();
   await page.locator('[data-nav="studio"]').click();
@@ -269,18 +248,18 @@ test("Drum grid edits the same notes, supports bars, and library search filters 
   await page.locator('[data-panel="piano"]').click();
   await expect(page.locator(".note-block:not(.ghost)")).toHaveCount(3);
   await page.locator('[data-nav="instruments"]').click();
-  await page.locator("#instrument-search").fill("Reese");
+  await page.locator("#instrument-search").fill("Контрабас");
   await expect(page.locator("#instruments-list .instrument-card")).toHaveCount(
     1,
   );
-  await page.locator("#instrument-source").selectOption("recorded");
+  await page.locator("#instrument-search").fill("нет-такого-инструмента");
   await expect(page.locator("#instruments-list")).toContainText("ничего");
   await page.locator("#instrument-search").fill("");
   await expect(page.locator("#instruments-list .instrument-card")).toHaveCount(
-    13,
+    44,
   );
-  const count = await page.evaluate(() => UEUEU.INSTRUMENTS.length);
-  expect(count).toBeGreaterThanOrEqual(80);
+  const count = await page.evaluate(() => UEUEU.catalog().length);
+  expect(count).toBe(44);
   expect(errors).toEqual([]);
 });
 test("Legacy projects migrate with intact notes; shared timing includes swing and polyphony", async ({

@@ -108,17 +108,14 @@
   var settingsTrackId = null;
 
   // ---------- Навигация ----------
-  var SCREENS = ["home", "studio", "vocoder", "instruments", "settings"];
+  var SCREENS = ["home", "studio", "mashup", "instruments", "settings"];
   function showScreen(name) {
+    engine.stopPreview();
     if (name !== "studio" && sequencer.playing) {
       sequencer.stop();
       updatePlayBtn();
     }
-    if (name !== "vocoder" && voc) {
-      setVocOn(false);
-      stopMic();
-      stopVoice();
-    }
+    if (name !== "mashup") MashupStudio.leave();
 
     SCREENS.forEach(function (n) {
       $("screen-" + n).classList.toggle("active", n === name);
@@ -140,12 +137,13 @@
         enterStudio();
         return;
       }
-      if (nav === "vocoder") {
-        if (!currentProject || currentProject.type !== "vocoder") {
-          openNewProject("vocoder");
+      if (nav === "mashup") {
+        if (!currentProject || currentProject.type !== "mashup") {
+          openNewProject("mashup");
           return;
         }
-        restoreVocoderProject();
+        enterMashup();
+        return;
       }
       showScreen(nav);
     });
@@ -180,7 +178,7 @@
       .forEach(function (p) {
         var card = document.createElement("div");
         card.className = "project-card";
-        var isVoc = p.type === "vocoder";
+        var isVoc = p.type === "mashup";
         card.innerHTML =
           '<div class="pc-icon' +
           (isVoc ? " vocoder" : "") +
@@ -190,7 +188,7 @@
           '<div class="pc-info"><b>' +
           esc(p.name) +
           "</b><small>" +
-          (isVoc ? "Вокодер / Мешап" : "Мелодия") +
+          (isVoc ? "Мешап / Аудио" : "Мелодия") +
           " · " +
           (p.bpm || 120) +
           " BPM · " +
@@ -363,7 +361,7 @@
       bpm: Math.max(40, Math.min(240, bpm || 120)),
       metronome: !!settings.metronome,
       tracks:
-        type === "vocoder"
+        type === "mashup"
           ? []
           : [Object.assign(demoTracks()[0], { notes: {} })],
       createdAt: Date.now(),
@@ -385,10 +383,8 @@
     redoStack = [];
     focusedNote = null;
     selectedTrackId = p.tracks && p.tracks[0] ? p.tracks[0].id : null;
-    if (p.type === "vocoder") {
-      restoreVocoderProject();
-      showScreen("vocoder");
-      toast("Открыт вокодер: " + p.name);
+    if (p.type === "mashup") {
+      enterMashup();
       return;
     }
     enterStudio();
@@ -1216,7 +1212,16 @@
     A.instrumentCategories().forEach(function (c) {
       var b = document.createElement("button");
       b.className = "chip" + (c === pickerCat ? " active" : "");
-      b.textContent = c;
+      b.textContent =
+        c +
+        " / " +
+        (c === "Все"
+          ? A.catalog().length
+          : c === "Мои записи"
+            ? Object.keys(engine.samples).length
+            : A.catalog().filter(function (i) {
+                return i.cat === c;
+              }).length);
       b.addEventListener("click", function () {
         pickerCat = c;
         renderPickerCats();
@@ -1233,7 +1238,7 @@
       for (var i = 0; i < currentProject.tracks.length; i++)
         if (currentProject.tracks[i].id === pickerTrackId)
           tr = currentProject.tracks[i];
-    A.INSTRUMENTS.forEach(function (inst) {
+    A.catalog().forEach(function (inst) {
       if (pickerCat !== "Все" && inst.cat !== pickerCat) return;
       if (
         !(inst.name + " " + inst.cat + " " + inst.desc)
@@ -1278,7 +1283,7 @@
       list.innerHTML = '<p class="muted">По запросу ничего не найдено</p>';
     // Свои звуки
     Object.keys(engine.samples).forEach(function (sid) {
-      if (pickerCat !== "Все") return;
+      if (pickerCat !== "Все" && pickerCat !== "Мои записи") return;
       if (
         !(engine.sampleNames[sid] || "Мой звук")
           .toLowerCase()
@@ -1463,10 +1468,10 @@
     if (!currentProject) return;
     remember();
     [
-      ["kick_808", "808 Kick"],
-      ["snare_dry", "Dry Snare"],
-      ["hat_grain", "Closed Hat"],
-      ["clap_wide", "Wide Clap"],
+      ["rec_kick", "Бочка"],
+      ["rec_snare", "Малый"],
+      ["rec_hat", "Хэт"],
+      ["rec_tom_low", "Том"],
     ].forEach(function (pair) {
       currentProject.tracks.push({
         id: uid(),
@@ -1526,13 +1531,12 @@
     openNewProject("melody");
   });
   $("btn-new-vocoder").addEventListener("click", function () {
-    openNewProject("vocoder");
+    openNewProject("mashup");
   });
   $("np-cancel").addEventListener("click", closeSheets);
   $("np-create").addEventListener("click", function () {
     var name =
-      $("np-name").value.trim() ||
-      (npType === "vocoder" ? "Вокодер-проект" : "Мой трек");
+      $("np-name").value.trim() || (npType === "mashup" ? "Мешап" : "Мой трек");
     var bpm = 120;
     var p = createProject(name, npType, bpm);
     closeSheets();
@@ -1546,7 +1550,16 @@
     A.instrumentCategories().forEach(function (c) {
       var b = document.createElement("button");
       b.className = "chip" + (c === browserCat ? " active" : "");
-      b.textContent = c;
+      b.textContent =
+        c +
+        " / " +
+        (c === "Все"
+          ? A.catalog().length
+          : c === "Мои записи"
+            ? Object.keys(engine.samples).length
+            : A.catalog().filter(function (i) {
+                return i.cat === c;
+              }).length);
       b.addEventListener("click", function () {
         browserCat = c;
         renderBrowserCats();
@@ -1558,7 +1571,7 @@
   function renderBrowserList() {
     var list = $("instruments-list");
     list.innerHTML = "";
-    A.INSTRUMENTS.forEach(function (inst) {
+    A.catalog().forEach(function (inst) {
       if (browserCat !== "Все" && inst.cat !== browserCat) return;
       var source = $("instrument-source").value;
       if (
@@ -1591,8 +1604,31 @@
       });
       list.appendChild(card);
     });
+    if (browserCat === "Все" || browserCat === "Мои записи")
+      Object.keys(engine.samples).forEach(function (sid) {
+        var name = engine.sampleNames[sid] || "Моя запись";
+        if (
+          !name
+            .toLowerCase()
+            .includes($("instrument-search").value.toLowerCase())
+        )
+          return;
+        var card = document.createElement("div");
+        card.className = "instrument-card";
+        card.innerHTML =
+          '<div class="ic-icon">REC</div><div class="ic-info"><b>' +
+          esc(name) +
+          '</b><small>Импортированная аудиозапись</small></div><button class="ic-play" aria-label="Прослушать запись">▶</button>';
+        card.onclick = function () {
+          engine.preview(sid, 60);
+        };
+        list.appendChild(card);
+      });
     $("instrument-count").textContent =
-      list.children.length + " / " + A.INSTRUMENTS.length + " пресетов";
+      list.children.length +
+      " / " +
+      A.catalog().length +
+      " записанных инструментов";
     if (!list.children.length)
       list.innerHTML = '<p class="muted">По запросу ничего не найдено</p>';
   }
@@ -1605,6 +1641,9 @@
     renderBrowserList();
     showScreen("instruments");
   });
+  $("btn-preview-stop").onclick = function () {
+    engine.stopPreview();
+  };
   $("btn-instruments-back").addEventListener("click", function () {
     showScreen("home");
   });
@@ -1627,487 +1666,37 @@
       engine.sampleNames[sid] = f.name;
       toast("Звук «" + f.name + "» добавлен! Выбери его у дорожки.");
       renderPickerList();
+      renderBrowserCats();
+      renderBrowserList();
     } catch (e) {
       toast("Не удалось загрузить звук: " + e.message);
     }
     this.value = "";
   });
 
-  // ---------- Вокодер / Мешап ----------
-  var voc = null; // A.Vocoder
-  var vocOn = false;
-  var micStream = null,
-    micSource = null;
-  var voiceBuffer = null,
-    voiceSource = null,
-    voiceFileName = "";
-  var carrierWave = "sawtooth",
-    carrierChord = "major";
-  var vocRecorder = null,
-    vocRecChunks = [],
-    vocRecDest = null;
-
-  function ensureVocoder() {
-    if (voc) return voc;
-    var ctx = engine.init();
-    voc = new A.Vocoder(ctx, 16);
-    voc.setBands(+$("voc-bands").value);
-    voc.output.connect(engine.master);
-    // дисторшн вокодера
-    var sh = ctx.createWaveShaper();
-    var curve = new Float32Array(256);
-    for (var i = 0; i < 256; i++) {
-      var x = i / 128 - 1;
-      curve[i] = Math.tanh(1 + 3 * x);
-    }
-    sh.curve = null;
-    voc._shaper = sh;
-    voc.output.disconnect();
-    voc.output.connect(sh);
-    sh.connect(engine.master);
-    voc._rev = ctx.createGain();
-    voc._rev.gain.value = +$("voc-reverb").value;
-    sh.connect(voc._rev);
-    voc._rev.connect(engine.reverbSend);
-    sh.curve =
-      +$("voc-dist").value > 0.02
-        ? A.distortionCurve(+$("voc-dist").value)
-        : null;
-    updateVocoderCarrier();
-    return voc;
-  }
-  function chordMidis() {
-    var root = 60 + parseInt($("voc-pitch").value, 10);
-    var iv = {
-      major: [0, 4, 7],
-      minor: [0, 3, 7],
-      power: [0, 7, 12],
-      seven: [0, 4, 7, 10],
-      arp: [0, 4, 7, 12],
-    }[carrierChord] || [0, 4, 7];
-    return iv.map(function (x) {
-      return root + x;
-    });
-  }
-  function updateVocoderCarrier() {
-    if (!voc || !vocOn) return;
-    voc.setCarrier(chordMidis(), carrierWave);
-    voc.sens = parseFloat($("voc-sens").value);
-  }
-  function setVocOn(on) {
-    vocOn = on;
-    var v = ensureVocoder();
-    if (on) {
-      updateVocoderCarrier();
-      v.start();
-      $("voc-status").textContent =
-        "Вокодер включён — говори в микрофон или жми пэды";
-      $("voc-status").classList.add("on");
-      $("btn-voc-toggle").textContent = "Выключить вокодер";
-    } else {
-      stopVoice();
-      v.stop();
-      $("voc-status").textContent = "Вокодер выключен";
-      $("voc-status").classList.remove("on");
-      $("btn-voc-toggle").textContent = " Включить вокодер";
-    }
-  }
-  $("btn-voc-toggle").addEventListener("click", function () {
-    engine.init();
-    setVocOn(!vocOn);
-  });
-  $("btn-vocoder-back").addEventListener("click", function () {
-    setVocOn(false);
-    stopMic();
-    stopVoice();
-    showScreen("home");
-    renderProjects();
-  });
-
-  $("btn-mic").addEventListener("click", async function () {
+  // Audio arrangement replaces the earlier pad/robot-vocoder screen.
+  async function enterMashup() {
+    var target = currentProject;
     try {
-      engine.init();
-      if (micStream) {
-        stopMic();
-        toast("Микрофон выключен");
-        return;
-      }
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micSource = engine.ctx.createMediaStreamSource(micStream);
-      ensureVocoder();
-      micSource.connect(voc.input);
-      if (!vocOn) setVocOn(true);
-      toast("Микрофон включён ");
+      await ready;
     } catch (e) {
-      toast("Микрофон недоступен: " + e.message);
-    }
-  });
-  function stopMic() {
-    if (micSource) {
-      try {
-        micSource.disconnect();
-      } catch (e) {}
-      micSource = null;
-    }
-    if (micStream) {
-      micStream.getTracks().forEach(function (t) {
-        t.stop();
-      });
-      micStream = null;
-    }
-  }
-  $("btn-voice-file").addEventListener("click", function () {
-    $("voice-file-input").click();
-  });
-  $("voice-file-input").addEventListener("change", async function () {
-    var f = this.files && this.files[0];
-    if (!f) return;
-    try {
-      var ctx = engine.init();
-      if (f.size > 40 * 1024 * 1024) throw Error("Максимальный размер — 40 МБ");
-      var bytes = await f.arrayBuffer();
-      voiceBuffer = await ctx.decodeAudioData(bytes.slice(0));
-      var voiceId = "custom-" + uid();
-      await AudioStore.put(voiceId, f.name, bytes);
-      engine.samples[voiceId] = voiceBuffer;
-      engine.sampleNames[voiceId] = f.name;
-      if (currentProject) {
-        currentProject.voiceId = voiceId;
-        touchProject();
-      }
-      voiceFileName = f.name;
-      $("voice-file-name").textContent = " " + f.name;
-      toast("Голос загружен: " + f.name);
-    } catch (e) {
-      toast("Не удалось загрузить файл: " + e.message);
-    }
-    this.value = "";
-  });
-  $("btn-voice-play").addEventListener("click", function () {
-    if (!voiceBuffer) {
-      toast("Сначала загрузи файл голоса");
+      toast(e.message);
       return;
     }
-    engine.init();
-    ensureVocoder();
-    stopVoice();
-    voiceSource = engine.ctx.createBufferSource();
-    voiceSource.buffer = voiceBuffer;
-    voiceSource.playbackRate.value = parseFloat($("voc-speed").value);
-    voiceSource.connect(voc.input);
-    voiceSource.start();
-    if (!vocOn) setVocOn(true);
-  });
-  $("btn-voice-stop").addEventListener("click", stopVoice);
-  function stopVoice() {
-    Object.values(activePadSources || {}).forEach(function (src) {
-      try {
-        src.stop();
-      } catch (e) {}
-    });
-    activePadSources = {};
-    if (voiceSource) {
-      try {
-        voiceSource.stop();
-      } catch (e) {}
-      try {
-        voiceSource.disconnect();
-      } catch (e) {}
-      voiceSource = null;
-    }
-  }
-
-  document.querySelectorAll("#carrier-wave .chip").forEach(function (c) {
-    c.addEventListener("click", function () {
-      document.querySelectorAll("#carrier-wave .chip").forEach(function (x) {
-        x.classList.remove("active");
-      });
-      c.classList.add("active");
-      carrierWave = c.getAttribute("data-wave");
-      updateVocoderCarrier();
-    });
-  });
-  document.querySelectorAll("#carrier-chord .chip").forEach(function (c) {
-    c.addEventListener("click", function () {
-      document.querySelectorAll("#carrier-chord .chip").forEach(function (x) {
-        x.classList.remove("active");
-      });
-      c.classList.add("active");
-      carrierChord = c.getAttribute("data-chord");
-      updateVocoderCarrier();
-    });
-  });
-  function bindVocSlider(id, valId, fmt, apply) {
-    $(id).addEventListener("input", function () {
-      $(valId).textContent = fmt(parseFloat(this.value));
-      if (apply) apply(parseFloat(this.value));
+    if (target !== currentProject) return;
+    showScreen("mashup");
+    MashupStudio.open(currentProject, {
+      save: function () {
+        saveProjects(true);
+      },
+      toast: toast,
     });
   }
-  bindVocSlider(
-    "voc-pitch",
-    "voc-pitch-val",
-    function (v) {
-      return (v > 0 ? "+" : "") + v;
-    },
-    updateVocoderCarrier,
-  );
-  bindVocSlider(
-    "voc-speed",
-    "voc-speed-val",
-    function (v) {
-      return v.toFixed(2) + "×";
-    },
-    function (v) {
-      if (voiceSource)
-        voiceSource.playbackRate.setValueAtTime(v, engine.ctx.currentTime);
-    },
-  );
-  bindVocSlider(
-    "voc-bands",
-    "voc-bands-val",
-    function (v) {
-      return String(Math.round(v));
-    },
-    function (v) {
-      if (voc) voc.setBands(v);
-    },
-  );
-  bindVocSlider(
-    "voc-sens",
-    "voc-sens-val",
-    function (v) {
-      return v.toFixed(1);
-    },
-    function (v) {
-      if (voc) voc.sens = v;
-    },
-  );
-  bindVocSlider(
-    "voc-reverb",
-    "voc-reverb-val",
-    function (v) {
-      return Math.round(v * 100) + "%";
-    },
-    function (v) {
-      if (voc) voc._rev.gain.setTargetAtTime(v, engine.ctx.currentTime, 0.02);
-    },
-  );
-  bindVocSlider(
-    "voc-dist",
-    "voc-dist-val",
-    function (v) {
-      return Math.round(v * 100) + "%";
-    },
-    function (v) {
-      if (voc && voc._shaper)
-        voc._shaper.curve = v > 0.02 ? A.distortionCurve(v) : null;
-    },
-  );
-
-  // Мешап-пэды
-  var activePadSources = {};
-  var pads = [
-    { name: "Пэд 1", instrument: "kick", bufferId: null, pitch: 0, speed: 1 },
-    { name: "Пэд 2", instrument: "snare", bufferId: null, pitch: 0, speed: 1 },
-    { name: "Пэд 3", instrument: "piano", bufferId: null, pitch: 0, speed: 1 },
-    {
-      name: "Пэд 4",
-      instrument: "pipe_knock",
-      bufferId: null,
-      pitch: 0,
-      speed: 1,
-    },
-  ];
-  function renderPads() {
-    var wrap = $("pads");
-    wrap.innerHTML = "";
-    pads.forEach(function (pad, idx) {
-      var el = document.createElement("div");
-      el.className = "pad";
-      var label = pad.bufferId
-        ? engine.sampleNames[pad.bufferId] || "Мой звук"
-        : A.findInstrument(pad.instrument).name;
-      el.innerHTML =
-        "<b>" +
-        esc(pad.name) +
-        "</b><small>" +
-        esc(label) +
-        " · тон " +
-        (pad.pitch > 0 ? "+" : "") +
-        pad.pitch +
-        " · " +
-        pad.speed.toFixed(2) +
-        "×</small>" +
-        '<div class="pad-controls"><button class="pad-pitch-down">Тон −</button><button class="pad-pitch-up">Тон +</button><button class="pad-speed">Скорость</button></div>' +
-        '<span class="pad-load"> Загрузить звук</span>';
-      el.addEventListener("click", function (e) {
-        if (e.target.closest(".pad-controls") || e.target.closest(".pad-load"))
-          return;
-        playPad(pad);
-      });
-      el.querySelector(".pad-pitch-down").addEventListener(
-        "click",
-        function () {
-          pad.pitch = Math.max(-12, pad.pitch - 1);
-          saveVocoderProject();
-          renderPads();
-        },
-      );
-      el.querySelector(".pad-pitch-up").addEventListener("click", function () {
-        pad.pitch = Math.min(12, pad.pitch + 1);
-        saveVocoderProject();
-        renderPads();
-      });
-      el.querySelector(".pad-speed").addEventListener("click", function () {
-        pad.speed =
-          pad.speed >= 2 ? 0.5 : Math.round((pad.speed + 0.25) * 100) / 100;
-        saveVocoderProject();
-        renderPads();
-      });
-      el.querySelector(".pad-load").addEventListener("click", function () {
-        var inp = document.createElement("input");
-        inp.type = "file";
-        inp.accept = "audio/*";
-        inp.addEventListener("change", async function () {
-          var f = inp.files && inp.files[0];
-          if (!f) return;
-          try {
-            var ctx = engine.init();
-            if (f.size > 40 * 1024 * 1024)
-              throw Error("Максимальный размер — 40 МБ");
-            var bytes = await f.arrayBuffer();
-            var buf = await ctx.decodeAudioData(bytes.slice(0));
-            var sid = "custom-" + uid();
-            await AudioStore.put(sid, f.name, bytes);
-            engine.samples[sid] = buf;
-            engine.sampleNames[sid] = f.name;
-            pad.bufferId = sid;
-            saveVocoderProject();
-            renderPads();
-            toast("Пэд " + (idx + 1) + ": " + f.name);
-          } catch (e) {
-            toast("Ошибка загрузки: " + e.message);
-          }
-        });
-        inp.click();
-      });
-      wrap.appendChild(el);
-    });
-  }
-  function playPad(pad) {
-    var ctx = engine.init();
-    var t = ctx.currentTime + 0.02;
-    var midi = 60 + pad.pitch;
-    if (pad.bufferId && engine.samples[pad.bufferId]) {
-      if (activePadSources[pad.name]) {
-        try {
-          activePadSources[pad.name].stop();
-        } catch (e) {}
-        delete activePadSources[pad.name];
-        return;
-      }
-      var src = ctx.createBufferSource();
-      src.buffer = engine.samples[pad.bufferId];
-      src.playbackRate.value = pad.speed * Math.pow(2, pad.pitch / 12);
-      var g = ctx.createGain();
-      g.gain.value = 0.7;
-      src.connect(g);
-      if (vocOn && voc) {
-        g.connect(voc.input);
-      } else {
-        g.connect(engine.master);
-      }
-      src.start(t);
-      activePadSources[pad.name] = src;
-      src.onended = function () {
-        if (activePadSources[pad.name] === src)
-          delete activePadSources[pad.name];
-      };
-    } else {
-      // готовый инструмент; скорость влияет на длительность
-      var tr = {
-        id: "__pad__",
-        instrument: pad.instrument,
-        volume: 0.9,
-        pan: 0,
-        reverb: 0.1,
-        delay: 0,
-        distortion: false,
-        vocoder: false,
-      };
-      if (vocOn && voc) {
-        // через вокодер: играем в модуляцию
-        var dest = voc.input;
-        A.findInstrument(pad.instrument).play(
-          ctx,
-          dest,
-          midi,
-          t,
-          0.4 / pad.speed,
-          0.9,
-        );
-      } else {
-        A.findInstrument(pad.instrument).play(
-          ctx,
-          engine.master,
-          midi,
-          t,
-          0.4 / pad.speed,
-          0.9,
-        );
-      }
-    }
-  }
-  renderPads();
-
-  // Запись результата вокодера
-  $("btn-voc-rec").addEventListener("click", function () {
-    try {
-      var ctx = engine.init();
-      if (vocRecorder && vocRecorder.state !== "inactive") {
-        toast("Запись уже идёт");
-        return;
-      }
-      ensureVocoder();
-      vocRecDest = ctx.createMediaStreamDestination();
-      engine.master.connect(vocRecDest);
-      vocRecChunks = [];
-      vocRecorder = new MediaRecorder(vocRecDest.stream);
-      vocRecorder.ondataavailable = function (e) {
-        if (e.data.size) vocRecChunks.push(e.data);
-      };
-      vocRecorder.onstop = async function () {
-        try {
-          engine.master.disconnect(vocRecDest);
-        } catch (e) {}
-        var blob = new Blob(vocRecChunks, {
-          type: vocRecorder.mimeType || "audio/webm",
-        });
-        // пробуем перекодировать в WAV
-        try {
-          var ab = await blob.arrayBuffer();
-          var buf = await ctx.decodeAudioData(ab);
-          await A.downloadBlob(A.encodeWav(buf), "vocoder.wav");
-          toast("Запись сохранена как WAV ");
-        } catch (e) {
-          await A.downloadBlob(blob, "vocoder.webm");
-          toast("Запись сохранена ");
-        }
-      };
-      vocRecorder.start();
-      toast(" Запись идёт…");
-    } catch (e) {
-      toast("Запись недоступна: " + e.message);
-    }
-  });
-  $("btn-voc-rec-stop").addEventListener("click", function () {
-    if (vocRecorder && vocRecorder.state !== "inactive") vocRecorder.stop();
-    else toast("Запись не идёт");
-  });
-  $("btn-vocoder-export").addEventListener("click", function () {
-    $("btn-voc-rec").click();
-  });
-
+  $("mash-back").onclick = function () {
+    MashupStudio.leave();
+    showScreen("home");
+    renderProjects();
+  };
   // ---------- Настройки ----------
   $("btn-settings").addEventListener("click", function () {
     $("set-master").value = settings.master;
@@ -2138,9 +1727,7 @@
     if (!confirm("Удалить все проекты? Это действие нельзя отменить.")) return;
     sequencer.stop();
     updatePlayBtn();
-    stopMic();
-    stopVoice();
-    if (voc) setVocOn(false);
+    MashupStudio.leave();
     AudioStore.clear().catch(function (e) {
       toast(e.message);
     });
@@ -2152,117 +1739,6 @@
     toast("Все проекты удалены");
   });
 
-  function saveVocoderProject() {
-    if (!currentProject || currentProject.type !== "vocoder") return;
-    var state = {
-      wave: carrierWave,
-      chord: carrierChord,
-      pads: pads.map(function (p) {
-        return Object.assign({}, p);
-      }),
-      values: {},
-    };
-    [
-      "voc-pitch",
-      "voc-speed",
-      "voc-bands",
-      "voc-sens",
-      "voc-reverb",
-      "voc-dist",
-    ].forEach(function (id) {
-      state.values[id] = $(id).value;
-    });
-    currentProject.vocState = state;
-    touchProject();
-  }
-  function restoreVocoderProject() {
-    if (voc) {
-      voc.stop();
-    }
-    stopMic();
-    stopVoice();
-    vocOn = false;
-    var state = currentProject.vocState || {
-      wave: "sawtooth",
-      chord: "major",
-      values: {
-        "voc-pitch": 0,
-        "voc-speed": 1,
-        "voc-bands": 12,
-        "voc-sens": 1,
-        "voc-reverb": 0.25,
-        "voc-dist": 0,
-      },
-    };
-    carrierWave = state.wave;
-    carrierChord = state.chord;
-    pads = (
-      state.pads || [
-        {
-          name: "Пэд 1",
-          instrument: "kick",
-          bufferId: null,
-          pitch: 0,
-          speed: 1,
-        },
-        {
-          name: "Пэд 2",
-          instrument: "snare",
-          bufferId: null,
-          pitch: 0,
-          speed: 1,
-        },
-        {
-          name: "Пэд 3",
-          instrument: "piano",
-          bufferId: null,
-          pitch: 0,
-          speed: 1,
-        },
-        {
-          name: "Пэд 4",
-          instrument: "pipe_knock",
-          bufferId: null,
-          pitch: 0,
-          speed: 1,
-        },
-      ]
-    ).map(function (p) {
-      return Object.assign({}, p);
-    });
-    Object.keys(state.values).forEach(function (id) {
-      $(id).value = state.values[id];
-      $(id).dispatchEvent(new Event("input"));
-    });
-    document.querySelectorAll("#carrier-wave .chip").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.wave === carrierWave);
-    });
-    document.querySelectorAll("#carrier-chord .chip").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.chord === carrierChord);
-    });
-    voiceBuffer = engine.samples[currentProject.voiceId] || null;
-    $("voice-file-name").textContent =
-      engine.sampleNames[currentProject.voiceId] || "";
-    $("voc-status").textContent = "Вокодер выключен";
-    $("voc-status").classList.remove("on");
-    $("btn-voc-toggle").textContent = " Включить вокодер";
-    renderPads();
-  }
-  [
-    "voc-pitch",
-    "voc-speed",
-    "voc-bands",
-    "voc-sens",
-    "voc-reverb",
-    "voc-dist",
-  ].forEach(function (id) {
-    $(id).addEventListener("change", saveVocoderProject);
-  });
-  document
-    .querySelectorAll("#carrier-wave .chip,#carrier-chord .chip")
-    .forEach(function (b) {
-      b.addEventListener("click", saveVocoderProject);
-    });
   // Load the bundled recordings once; no remote audio requests are made by the app.
   var ready = Promise.all([
     engine.loadRecorded(),
@@ -2275,6 +1751,7 @@
       }
     }),
   ]);
+  window.StudioReady = ready;
   ready
     .then(function () {
       A.INSTRUMENTS.forEach(function (i) {
@@ -2285,7 +1762,7 @@
         i.icon = i.cat.slice(0, 2).toUpperCase();
       });
       $("home-sound-count").textContent =
-        A.INSTRUMENTS.length + " готовых инструментов";
+        A.catalog().length + " записанных инструментов";
       renderBrowserCats();
       renderBrowserList();
     })
