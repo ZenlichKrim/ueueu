@@ -1226,11 +1226,12 @@
                 if (item.cat === "Атмосферы" || item.cat === "Текстуры") {
                   gain.gain.setValueAtTime(0.75 * vel, t);
                   gain.gain.setTargetAtTime(0, t + dur, 0.02);
-                  src.stop(t + dur + 0.12);
                 }
                 src.connect(gain);
                 gain.connect(dest);
                 src.start(t);
+                if (item.cat === "Атмосферы" || item.cat === "Текстуры")
+                  src.stop(t + dur + 0.12);
                 return src;
               },
             };
