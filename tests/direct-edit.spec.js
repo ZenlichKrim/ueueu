@@ -222,6 +222,9 @@ test("Piano area selects a chord for group drag, copy/paste and direct deletion"
   await page.locator('.roll-cell[data-step="10"][data-midi="65"]').click();
   await page.locator("#piano-paste").click();
   await expect(page.locator(".note-block:not(.ghost)")).toHaveCount(6);
+  await expect(
+    page.locator('.note-block:not(.ghost)[aria-label*="шаг 11,"]'),
+  ).toHaveCount(3);
   await page.locator("#piano-delete").click();
   await expect(page.locator(".note-block:not(.ghost)")).toHaveCount(3);
   expect(errors).toEqual([]);

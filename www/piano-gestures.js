@@ -292,7 +292,8 @@ window.PianoGestures = (() => {
       if (!boxGesture || boxGesture.id !== e.pointerId) return;
       clearTimeout(boxTimer);
       const active = boxGesture.active,
-        moved = active && boxGesture.moved;
+        moved = active && boxGesture.moved,
+        cursorStep = Math.floor(boxGesture.x / config.cell());
       box?.remove();
       box = null;
       boxGesture = null;
@@ -302,6 +303,16 @@ window.PianoGestures = (() => {
         return;
       }
       if (active) {
+        if (!moved) {
+          anchor = clamp(
+            Math.floor(cursorStep / config.quant()) * config.quant(),
+            0,
+            config.steps() - 1,
+          );
+          selection.clear();
+          config.select(null);
+          paint();
+        }
         e.preventDefault();
         e.stopPropagation();
         suppressCanvasClick = true;
