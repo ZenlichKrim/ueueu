@@ -9,3 +9,4 @@ android/local.properties
 playwright-report/
 test-results/
 www/native.js
+.venv/

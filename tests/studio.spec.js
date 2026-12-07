@@ -78,3 +78,22 @@ test('Imported audio survives restart and vocoder settings stay project-specific
   await expect(page.locator('#voc-pitch')).toHaveValue('5');
   expect(errors).toEqual([]);
 });
+test('Vocoder carries a real-time modulator; distortion can be toggled repeatedly',async({page})=>{
+  const errors=await load(page);
+  await page.locator('#btn-new-project').click();await page.locator('#np-create').click();
+  const result=await page.evaluate(async()=>{
+    const E=UEUEU.engine,c=E.init();await c.resume();
+    const v=new UEUEU.Vocoder(c,16);v.setBands(8);v.setCarrier([60,64,67]);
+    const mod=c.createOscillator();mod.type='sawtooth';mod.frequency.value=160;mod.connect(v.input);
+    const a=c.createAnalyser();a.fftSize=2048;v.output.connect(a);a.connect(E.master);mod.start();v.start();
+    await new Promise(r=>setTimeout(r,650));
+    const data=new Float32Array(a.fftSize);a.getFloatTimeDomainData(data);
+    const peak=Math.max(...data.map(Math.abs));v.stop();mod.stop();
+    const t={id:'test-fx',instrument:'piano',distortion:true,vocoder:false};E.ensureTrackChain(t);
+    const first=!!E.trackChains[t.id].shaper.curve;t.distortion=false;E.updateTrackChain(t);
+    const off=E.trackChains[t.id].shaper.curve===null;t.distortion=true;E.updateTrackChain(t);
+    const on=!!E.trackChains[t.id].shaper.curve;E.stopAll();return {peak,first,off,on};
+  });
+  expect(result.peak).toBeGreaterThan(0.001);expect(result.first&&result.off&&result.on).toBe(true);
+  expect(errors).toEqual([]);
+});

@@ -642,7 +642,7 @@
     return iv.map(function (x) { return root + x; });
   }
   function updateVocoderCarrier() {
-    if (!voc) return;
+    if (!voc || !vocOn) return;
     voc.setCarrier(chordMidis(), carrierWave);
     voc.sens = parseFloat($('voc-sens').value);
   }
