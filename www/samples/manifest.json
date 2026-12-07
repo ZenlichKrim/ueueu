@@ -1,0 +1,68 @@
+{
+  "piano": [
+    "C3",
+    "C4",
+    "C5",
+    "C6"
+  ],
+  "violin": [
+    "C4",
+    "C5",
+    "C6"
+  ],
+  "cello": [
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "guitar-acoustic": [
+    "C3",
+    "C4",
+    "C5"
+  ],
+  "harp": [
+    "C3",
+    "D4",
+    "C5"
+  ],
+  "flute": [
+    "C4",
+    "C5",
+    "C6"
+  ],
+  "clarinet": [
+    "D3",
+    "D4",
+    "D5"
+  ],
+  "trumpet": [
+    "C4",
+    "F4",
+    "D5"
+  ],
+  "bassoon": [
+    "C3",
+    "C4",
+    "C5"
+  ],
+  "bass-electric": [
+    "E2",
+    "E3",
+    "E4"
+  ],
+  "organ": [
+    "C3",
+    "C4",
+    "C5"
+  ],
+  "xylophone": [
+    "G4",
+    "C5",
+    "C6"
+  ],
+  "saxophone": [
+    "Cs3",
+    "C4",
+    "C5"
+  ]
+}

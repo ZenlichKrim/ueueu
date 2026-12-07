@@ -1,0 +1,26 @@
+{
+  "name": "ueueu-studio",
+  "version": "0.1.0-alpha",
+  "description": "UEUEU Studio — мобильная студия в духе FL Studio: дорожки, пиано-ролл, готовые инструменты и вокодер.",
+  "private": true,
+  "scripts": {
+    "dev": "python3 -m http.server 3000 --directory www",
+    "sync": "npm run build && npx cap sync",
+    "build:android": "npm run sync && cd android && ./gradlew assembleDebug",
+    "build": "esbuild scripts/native.js --bundle --outfile=www/native.js",
+    "test": "playwright test",
+    "predev": "npm run build"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/share": "^6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@playwright/test": "^1.65.2",
+    "@sparticuz/chromium": "^158.0.1",
+    "esbuild": "^0.28.2"
+  }
+}
