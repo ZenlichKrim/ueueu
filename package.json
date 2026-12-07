@@ -1,6 +1,6 @@
 {
   "name": "ueueu-studio",
-  "version": "0.1.0-alpha",
+  "version": "0.2.0-alpha",
   "description": "UEUEU Studio — мобильная студия в духе FL Studio: дорожки, пиано-ролл, готовые инструменты и вокодер.",
   "private": true,
   "scripts": {
@@ -21,6 +21,7 @@
     "@capacitor/cli": "^6.2.0",
     "@playwright/test": "^1.65.2",
     "@sparticuz/chromium": "^158.0.1",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "prettier": "^3.7.4"
   }
 }

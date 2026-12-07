@@ -1,316 +1,683 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0e0f11">
-<title>UEUEU Studio — мобильная студия</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0e0f11" />
+    <title>UEUEU Studio — мобильная студия</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ============ ЭКРАН: ГЛАВНОЕ МЕНЮ ============ -->
+    <section id="screen-home" class="screen active">
+      <header class="topbar">
+        <div class="logo" aria-label="UEUEU">u.</div>
+        <div class="topbar-title">
+          <h1>UEUEU<span class="wordmark-sub"> / STUDIO</span></h1>
+          <p>WORKSPACE / 02</p>
+        </div>
+        <button class="icon-btn" id="btn-settings" title="Настройки">≡</button>
+      </header>
 
-<!-- ============ ЭКРАН: ГЛАВНОЕ МЕНЮ ============ -->
-<section id="screen-home" class="screen active">
-  <header class="topbar">
-    <div class="logo">◉</div>
-    <div class="topbar-title">
-      <h1>UEUEU Studio</h1>
-      <p>Мобильная музыкальная студия · alpha 0.1</p>
-    </div>
-    <button class="icon-btn" id="btn-settings" title="Настройки">⚙️</button>
-  </header>
+      <div class="home-hero">
+        <div class="eyebrow">MOBILE WORKSTATION / 0.2</div>
+        <h2>Место для<br />твоего звука.</h2>
+        <p>
+          От первого паттерна до собственного звучания.<br />Без настройки
+          плагинов. Без лишнего.
+        </p>
+        <button class="btn btn-primary btn-big" id="btn-new-project">
+          <span>Новый проект</span><span>+</span>
+        </button>
+        <div class="hero-row">
+          <button class="btn btn-ghost" id="btn-new-vocoder">
+            Вокодер / Мешап
+          </button>
+          <button class="btn btn-ghost" id="btn-browse-instruments">
+            Библиотека звука
+          </button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-head">
+          <h3>Мои проекты</h3>
+          <span id="projects-count" class="muted"></span>
+        </div>
+        <div id="projects-list" class="projects-list"></div>
+        <div id="projects-empty" class="empty">
+          <div class="empty-icon">—</div>
+          <p>
+            Пока пусто. Нажми «Новый проект» —<br />и сделай первый трек за
+            минуту.
+          </p>
+        </div>
+      </div>
 
-  <div class="home-hero">
-    <div class="hero-badge">🎛️ ГОТОВЫЕ ЗВУКИ · ПЕРВЫЕ ТРЕКИ</div>
-    <h2>Пиши музыку<br>прямо с телефона</h2>
-    <p>Дорожки, клавиши, готовые инструменты и вокодер. Без настройки плагинов — просто жми и твори.</p>
-    <button class="btn btn-primary btn-big" id="btn-new-project">＋ Новый проект</button>
-    <div class="hero-row">
-      <button class="btn btn-ghost" id="btn-new-vocoder">🎙️ Вокодер / Мешап</button>
-      <button class="btn btn-ghost" id="btn-browse-instruments">🎹 Инструменты</button>
-    </div>
-  </div>
+      <div class="library-banner">
+        <div class="eyebrow">SOUND LIBRARY</div>
+        <h3 id="home-sound-count">Готовые инструменты</h3>
+        <p>Ударные · басы · пэды · дроны · кислота · индустриальные текстуры</p>
+        <div class="wave-decoration" aria-hidden="true">
+          ▂ ▄ ▆ ▃ █ ▅ ▂ ▇ ▄ ▆ ▂ ▅ ▃ ▇ ▂ ▄ ▆ ▃ █ ▅
+        </div>
+      </div>
+      <footer class="home-foot muted">UEUEU STUDIO · OFFLINE FIRST</footer>
+    </section>
 
-  <div class="section">
-    <div class="section-head">
-      <h3>Мои проекты</h3>
-      <span id="projects-count" class="muted"></span>
-    </div>
-    <div id="projects-list" class="projects-list"></div>
-    <div id="projects-empty" class="empty">
-      <div class="empty-icon">📭</div>
-      <p>Пока пусто. Нажми «Новый проект» —<br>и сделай первый трек за минуту.</p>
-    </div>
-  </div>
+    <!-- ============ ЭКРАН: СТУДИЯ (МЕЛОДИЯ) ============ -->
+    <section id="screen-studio" class="screen">
+      <header class="topbar studio-top">
+        <button class="icon-btn" id="btn-studio-back">←</button>
+        <div class="topbar-title">
+          <h1 id="studio-project-name">Проект</h1>
+          <p id="studio-project-sub">Мелодия · 120 BPM</p>
+        </div>
+        <button class="icon-btn" id="btn-export" title="Экспорт WAV">
+          WAV
+        </button>
+        <button class="icon-btn" id="btn-save" title="Сохранить">✓</button>
+      </header>
 
-  <div class="section">
-    <h3>Быстрый старт</h3>
-    <div class="tips">
-      <div class="tip"><span>1</span><p><b>Выбери тип:</b> Мелодия — для треков, Вокодер — для голоса и мешапов.</p></div>
-      <div class="tip"><span>2</span><p><b>Жми по клеткам</b> сетки, чтобы ставить ноты. Клавиши снизу — играть вживую.</p></div>
-      <div class="tip"><span>3</span><p><b>Меняй инструмент</b> у дорожки — все звуки уже настроены, ничего крутить не надо.</p></div>
-      <div class="tip"><span>4</span><p><b>Экспорт</b> — кнопка ⬇️ в студии: готовый WAV-трек.</p></div>
-    </div>
-  </div>
+      <!-- Транспорт -->
+      <div class="transport">
+        <button id="btn-play" aria-label="Воспроизведение" class="btn-play">
+          ▶
+        </button>
+        <button id="btn-stop" aria-label="Стоп" class="btn-mini">■</button>
+        <div class="bpm-box">
+          <label>BPM</label>
+          <div class="bpm-ctrl">
+            <button id="bpm-minus">−</button>
+            <input
+              id="bpm-input"
+              type="number"
+              min="40"
+              max="240"
+              value="120"
+            />
+            <button id="bpm-plus">+</button>
+          </div>
+        </div>
+        <label class="metro-toggle" title="Метроном"
+          ><input type="checkbox" id="metronome" aria-label="Метроном" /><span
+            >MTR</span
+          ></label
+        >
+        <label class="metro-toggle" title="Запись нот с клавиатуры"
+          ><input type="checkbox" id="rec-arm" aria-label="Запись нот" /><span
+            >REC</span
+          ></label
+        >
+      </div>
+      <div class="playhead-bar">
+        <div class="bar"><div id="playhead-fill"></div></div>
+        <span id="playhead-pos">1.1.1</span>
+      </div>
 
-  <footer class="home-foot muted">Сделано для творчества · UEUEU Studio 0.1 alpha · Android APK в Releases</footer>
-</section>
+      <div class="project-controls">
+        <label
+          >ТАКТЫ
+          <select id="project-bars">
+            <option>1</option>
+            <option>2</option>
+            <option selected>4</option>
+            <option>8</option>
+            <option>16</option>
+          </select></label
+        >
+        <label
+          >SWING
+          <input
+            id="project-swing"
+            type="range"
+            min="0"
+            max="0.65"
+            step="0.01"
+            value="0"
+          /><output id="swing-value">0%</output></label
+        >
+        <button id="project-options" class="btn btn-small">Проект</button>
+      </div>
+      <div class="editor-tabs">
+        <button data-panel="piano" class="active">Пиано-ролл</button
+        ><button data-panel="drums">Ритм</button
+        ><button data-panel="mixer">Микшер</button
+        ><span id="editor-status">PATTERN 01</span>
+      </div>
+      <div id="panel-piano">
+        <!-- Выбор дорожки -->
+        <div class="track-chips" id="track-chips"></div>
 
-<!-- ============ ЭКРАН: СТУДИЯ (МЕЛОДИЯ) ============ -->
-<section id="screen-studio" class="screen">
-  <header class="topbar studio-top">
-    <button class="icon-btn" id="btn-studio-back">←</button>
-    <div class="topbar-title">
-      <h1 id="studio-project-name">Проект</h1>
-      <p id="studio-project-sub">Мелодия · 120 BPM</p>
-    </div>
-    <button class="icon-btn" id="btn-export" title="Экспорт WAV">⬇️</button>
-    <button class="icon-btn" id="btn-save" title="Сохранить">💾</button>
-  </header>
+        <div class="edit-toolbar">
+          <div class="tool-buttons">
+            <button id="tool-draw" class="active" title="Карандаш">Ноты</button
+            ><button id="tool-erase" title="Ластик">Ластик</button>
+            <button id="undo" title="Отменить" aria-label="Отменить">↶</button
+            ><button id="redo" title="Повторить" aria-label="Повторить">
+              ↷
+            </button>
+          </div>
+          <div class="note-defaults">
+            <label
+              >СЕТКА
+              <select id="note-snap">
+                <option value="1">1/16</option>
+                <option value="2">1/8</option>
+                <option value="4">1/4</option>
+              </select></label
+            >
+            <label
+              >ДЛИНА
+              <select id="note-length">
+                <option value="1">1/16</option>
+                <option value="2">1/8</option>
+                <option value="4" selected>1/4</option>
+                <option value="8">1/2</option>
+                <option value="16">1 такт</option>
+                <option value="32">2 такта</option>
+                <option value="64">4 такта</option>
+              </select></label
+            >
+            <label
+              >VEL
+              <input
+                id="note-velocity"
+                type="number"
+                min="1"
+                max="127"
+                value="100"
+            /></label>
+          </div>
+        </div>
+        <div class="roll-ruler">
+          <span>NOTE</span>
+          <div id="bar-ruler"></div>
+        </div>
+        <!-- Пиано-ролл: клавиши слева + сетка -->
+        <div class="roll-wrap">
+          <div class="roll-keys" id="roll-keys"></div>
+          <div class="roll-scroll" id="roll-scroll">
+            <div class="roll-grid" id="roll-grid"></div>
+            <div class="roll-playhead" id="roll-playhead"></div>
+          </div>
+        </div>
+        <div id="note-inspector" class="note-inspector" hidden></div>
+        <div class="roll-hint muted">
+          Касание сетки — нота · касание ноты — длина, velocity и перенос
+        </div>
 
-  <!-- Транспорт -->
-  <div class="transport">
-    <button id="btn-play" class="btn-play">▶</button>
-    <button id="btn-stop" class="btn-mini">■</button>
-    <div class="bpm-box">
-      <label>BPM</label>
-      <div class="bpm-ctrl">
-        <button id="bpm-minus">−</button>
-        <input id="bpm-input" type="number" min="40" max="240" value="120">
-        <button id="bpm-plus">+</button>
+        <!-- Клавиатура -->
+        <div class="keyboard-wrap">
+          <div class="kb-octave">
+            <button id="oct-down">−</button>
+            <span id="oct-label">C4</span>
+            <button id="oct-up">+</button>
+          </div>
+          <div class="keyboard" id="keyboard"></div>
+        </div>
+      </div>
+      <div id="panel-drums" hidden>
+        <div class="section-head">
+          <h3>Шаговый секвенсор</h3>
+          <select id="drum-bar" aria-label="Такт ритма"></select>
+        </div>
+        <p class="muted small">
+          16 шагов на такт. Листай сетку вправо, чтобы увидеть все шаги.
+          Название дорожки открывает выбор звука.
+        </p>
+        <div id="drum-grid"></div>
+      </div>
+      <div id="panel-mixer" hidden>
+        <!-- Дорожки -->
+        <div class="section">
+          <div class="section-head">
+            <h3>Дорожки</h3>
+          </div>
+          <div id="tracks-list" class="tracks-list"></div>
+        </div>
+      </div>
+      <div class="studio-bottom">
+        <button class="btn btn-ghost btn-small" id="btn-add-track">
+          + Дорожка</button
+        ><button class="btn btn-ghost btn-small" id="btn-add-kit">
+          + Drum kit</button
+        ><span class="muted small">Локальное сохранение · 0.2 alpha</span>
+      </div>
+    </section>
+
+    <!-- ============ ЭКРАН: ВОКОДЕР / МЕШАП ============ -->
+    <section id="screen-vocoder" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-vocoder-back">←</button>
+        <div class="topbar-title">
+          <h1>Вокодер / Мешап</h1>
+          <p>Голос + синтезатор · скорость и тональность</p>
+        </div>
+        <button
+          class="icon-btn"
+          id="btn-vocoder-export"
+          title="Записать и скачать"
+        >
+          REC
+        </button>
+      </header>
+
+      <div class="voc-hero">
+        <div class="voc-status" id="voc-status">Вокодер выключен</div>
+        <button class="btn btn-primary btn-big" id="btn-voc-toggle">
+          Включить вокодер
+        </button>
+        <div class="hero-row">
+          <button class="btn btn-ghost" id="btn-mic">Микрофон</button>
+          <button class="btn btn-ghost" id="btn-voice-file">Файл голоса</button>
+        </div>
+        <input type="file" id="voice-file-input" accept="audio/*" hidden />
+        <div id="voice-file-name" class="muted center"></div>
+        <div class="hero-row">
+          <button class="btn btn-ghost" id="btn-voice-play">
+            ▶ Проиграть голос
+          </button>
+          <button class="btn btn-ghost" id="btn-voice-stop">■ Стоп</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Несущий звук (синтезатор)</h3>
+        <div class="chips" id="carrier-wave">
+          <button data-wave="sawtooth" class="chip active">Пила</button>
+          <button data-wave="square" class="chip">Квадрат</button>
+          <button data-wave="triangle" class="chip">Треугольник</button>
+          <button data-wave="sine" class="chip">Синус</button>
+        </div>
+        <div class="chips" id="carrier-chord">
+          <button data-chord="major" class="chip active">Мажор</button>
+          <button data-chord="minor" class="chip">Минор</button>
+          <button data-chord="power" class="chip">Пауэр</button>
+          <button data-chord="seven" class="chip">Септаккорд</button>
+          <button data-chord="arp" class="chip">Октавный аккорд</button>
+        </div>
+        <div class="sliders">
+          <label
+            >Тональность (полутона)
+            <input
+              type="range"
+              id="voc-pitch"
+              min="-12"
+              max="12"
+              value="0"
+            /><span id="voc-pitch-val">0</span></label
+          >
+          <label
+            >Скорость голоса
+            <input
+              type="range"
+              id="voc-speed"
+              min="0.5"
+              max="2"
+              step="0.05"
+              value="1"
+            /><span id="voc-speed-val">1.00×</span></label
+          >
+          <label
+            >Полос вокодера
+            <input
+              type="range"
+              id="voc-bands"
+              min="4"
+              max="16"
+              step="2"
+              value="12"
+            /><span id="voc-bands-val">12</span></label
+          >
+          <label
+            >Чувствительность
+            <input
+              type="range"
+              id="voc-sens"
+              min="0.2"
+              max="3"
+              step="0.1"
+              value="1"
+            /><span id="voc-sens-val">1.0</span></label
+          >
+          <label
+            >Реверб
+            <input
+              type="range"
+              id="voc-reverb"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.25"
+            /><span id="voc-reverb-val">25%</span></label
+          >
+          <label
+            >Дисторшн
+            <input
+              type="range"
+              id="voc-dist"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0"
+            /><span id="voc-dist-val">0%</span></label
+          >
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Мешап-пэды</h3>
+        <p class="muted small">
+          Загрузи свои звуки или возьми готовые инструменты — жми пэд, чтобы
+          играть. Каждый пэд можно прогнать через вокодер. Повторное нажатие на
+          загруженный пэд останавливает его; кнопка «Стоп» сверху останавливает
+          все загруженные звуки.
+        </p>
+        <div class="pads" id="pads"></div>
+      </div>
+
+      <div class="section">
+        <h3>Запись результата</h3>
+        <p class="muted small">
+          Нажми «Запись», играй / говори, затем «Стоп» — получишь WAV.
+        </p>
+        <div class="hero-row">
+          <button class="btn btn-ghost" id="btn-voc-rec">Запись</button>
+          <button class="btn btn-ghost" id="btn-voc-rec-stop">
+            ■ Стоп и скачать
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ЭКРАН: ИНСТРУМЕНТЫ ============ -->
+    <section id="screen-instruments" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-instruments-back">←</button>
+        <div class="topbar-title">
+          <h1>Инструменты</h1>
+          <p>Все готовы — ничего настраивать не надо</p>
+        </div>
+      </header>
+      <div class="library-tools">
+        <input
+          type="search"
+          id="instrument-search"
+          placeholder="Поиск: bass, kick, drone…"
+          aria-label="Поиск инструментов"
+        /><select id="instrument-source" aria-label="Источник звука">
+          <option value="all">Все звуки</option>
+          <option value="recorded">Записанные</option>
+          <option value="synth">Синтез / модель</option>
+        </select>
+      </div>
+      <p id="instrument-count" class="muted small"></p>
+      <div class="chips" id="instr-cats"></div>
+      <div id="instruments-list" class="instruments-list"></div>
+      <div class="section">
+        <h3>Свой звук</h3>
+        <p class="muted small">
+          Загрузи аудиофайл (mp3/wav) — он станет инструментом и будет играть по
+          клавишам с разной высотой.
+        </p>
+        <button class="btn btn-ghost" id="btn-upload-sample">
+          Загрузить звук
+        </button>
+        <input type="file" id="sample-file-input" accept="audio/*" hidden />
+      </div>
+    </section>
+
+    <!-- ============ ЭКРАН: НАСТРОЙКИ ============ -->
+    <section id="screen-settings" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-settings-back">←</button>
+        <div class="topbar-title">
+          <h1>Настройки</h1>
+          <p>UEUEU Studio</p>
+        </div>
+      </header>
+      <div class="section">
+        <div class="sliders">
+          <label
+            >Громкость мастера
+            <input
+              type="range"
+              id="set-master"
+              min="0"
+              max="1.5"
+              step="0.05"
+              value="0.9"
+            /><span id="set-master-val">90%</span></label
+          >
+        </div>
+        <label class="check-row"
+          ><input type="checkbox" id="set-metronome" /> Метроном по
+          умолчанию</label
+        >
+        <label class="check-row"
+          ><input type="checkbox" id="set-autosave" checked /> Автосохранение
+          проектов</label
+        >
+      </div>
+      <div class="section">
+        <h3>Помощь</h3>
+        <div class="tips">
+          <div class="tip">
+            <span>?</span>
+            <p>
+              <b>Мелодия:</b> ставь ноты в сетку, играй на клавишах, меняй
+              инструменты у дорожек, крути громкость и эффекты.
+            </p>
+          </div>
+          <div class="tip">
+            <span>?</span>
+            <p>
+              <b>Вокодер:</b> включи микрофон или загрузи голос, выбери
+              синтезатор и аккорд — говори в микрофон и слушай робот-голос.
+            </p>
+          </div>
+          <div class="tip">
+            <span>?</span>
+            <p>
+              <b>Мешап:</b> нагрузи звуки на пэды, меняй скорость и тональность
+              каждого — идеально для ремиксов.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <h3>О версии и звуках</h3>
+        <p class="muted small">
+          Версия 0.2: 1–16 тактов, аккорды, длина и velocity нот, swing,
+          пошаговый ритм и микшер. Скорость сэмплов меняет и высоту звука —
+          независимого time-stretch пока нет. Для экспорта дорожек с вокодером
+          используй запись в реальном времени на экране «Вокодер». Записанные
+          инструменты и синтетические пресеты отмечены отдельно. Механические
+          звуки пока моделируются, не записаны с настоящих труб.
+        </p>
+        <p class="muted small">
+          40 записей, 13 инструментов из tonejs-instruments, Nicholaus P.
+          Brosowsky (2018), CC BY 3.0. Воспроизведение с транспонированием и
+          огибающей. Источники: VSCO / Versilian Studios, flcellogrl (cello),
+          University of Iowa, Karoryfer.
+          <a href="licenses/credits.html">Лицензии и атрибуция</a>
+        </p>
+      </div>
+      <div class="section">
+        <h3>Данные</h3>
+        <button class="btn btn-danger" id="btn-clear-data">
+          Удалить все проекты
+        </button>
+        <p class="muted small center">
+          UEUEU Studio 0.2 alpha · Сделано с любовью к музыке
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ НИЖНЯЯ НАВИГАЦИЯ ============ -->
+    <nav class="bottom-nav">
+      <button data-nav="home" class="nav-btn active">
+        <span>Проекты</span>
+      </button>
+      <button data-nav="studio" class="nav-btn"><span>Студия</span></button>
+      <button data-nav="vocoder" class="nav-btn"><span>Вокодер</span></button>
+      <button data-nav="instruments" class="nav-btn">
+        <span>Инструменты</span>
+      </button>
+    </nav>
+
+    <!-- ============ МОДАЛКИ / ШТОРКИ ============ -->
+    <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+    <div class="sheet" id="sheet-new-project" hidden>
+      <h3>Новый проект</h3>
+      <label class="field"
+        >Название
+        <input
+          id="np-name"
+          type="text"
+          placeholder="Мой первый трек"
+          maxlength="40"
+        />
+      </label>
+      <label class="field"
+        >Тип проекта
+        <div class="type-cards">
+          <button class="type-card active" data-type="melody">
+            <span class="tc-icon">/</span>
+            <b>Мелодия</b>
+            <small>Дорожки, клавиши, сетка нот. Для треков и битов.</small>
+          </button>
+          <button class="type-card" data-type="vocoder">
+            <span class="tc-icon">/</span>
+            <b>Вокодер / Мешап</b>
+            <small
+              >Голос + синтезатор, скорость и тональность. Для вокодеров и
+              ремиксов.</small
+            >
+          </button>
+        </div>
+      </label>
+
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" id="np-cancel">Отмена</button>
+        <button class="btn btn-primary" id="np-create">Создать</button>
       </div>
     </div>
-    <label class="metro-toggle"><input type="checkbox" id="metronome"> 🥁 Метроном</label>
-    <label class="metro-toggle"><input type="checkbox" id="rec-arm"> 🔴 Запись</label>
-  </div>
-  <div class="playhead-bar"><div id="playhead-fill"></div><span id="playhead-pos">1.1.1</span></div>
 
-  <!-- Выбор дорожки -->
-  <div class="track-chips" id="track-chips"></div>
-
-  <!-- Пиано-ролл: клавиши слева + сетка -->
-  <div class="roll-wrap">
-    <div class="roll-keys" id="roll-keys"></div>
-    <div class="roll-scroll" id="roll-scroll">
-      <div class="roll-grid" id="roll-grid"></div>
-      <div class="roll-playhead" id="roll-playhead"></div>
+    <div class="sheet" id="sheet-instrument-picker" hidden>
+      <h3>Выбрать инструмент</h3>
+      <p class="muted small">
+        Для дорожки «<span id="picker-track-name"></span>». Нажми ▶ чтобы
+        послушать.
+      </p>
+      <input
+        type="search"
+        id="picker-search"
+        placeholder="Найти инструмент"
+        aria-label="Поиск в выборе инструмента"
+      />
+      <div class="chips" id="picker-cats"></div>
+      <div id="picker-list" class="picker-list"></div>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" id="picker-cancel">Отмена</button>
+      </div>
     </div>
-  </div>
-  <div class="roll-hint muted">👆 Нажми по клетке — поставить ноту · клавиша слева — прослушать ноту</div>
 
-  <!-- Клавиатура -->
-  <div class="keyboard-wrap">
-    <div class="kb-octave">
-      <button id="oct-down">−</button>
-      <span id="oct-label">C4</span>
-      <button id="oct-up">+</button>
+    <div class="sheet" id="sheet-track-settings" hidden>
+      <h3>Настройки дорожки</h3>
+      <p class="muted small" id="ts-track-name"></p>
+      <label class="field"
+        >Название дорожки<input id="ts-name" maxlength="60"
+      /></label>
+      <div class="hero-row">
+        <button class="btn" id="ts-transpose-down">− Октава</button
+        ><button class="btn" id="ts-transpose-up">+ Октава</button
+        ><button class="btn" id="ts-clear">Очистить ноты</button>
+      </div>
+      <div class="sliders">
+        <label
+          >Громкость
+          <input
+            type="range"
+            id="ts-volume"
+            min="0"
+            max="1.5"
+            step="0.05" /><span id="ts-volume-val"></span
+        ></label>
+        <label
+          >Панорама
+          <input type="range" id="ts-pan" min="-1" max="1" step="0.05" /><span
+            id="ts-pan-val"
+          ></span
+        ></label>
+        <label
+          >Прозрачность
+          <input
+            type="range"
+            id="ts-opacity"
+            min="0.1"
+            max="1"
+            step="0.05" /><span id="ts-opacity-val"></span
+        ></label>
+        <label
+          >Реверб
+          <input type="range" id="ts-reverb" min="0" max="1" step="0.05" /><span
+            id="ts-reverb-val"
+          ></span
+        ></label>
+        <label
+          >Дилэй
+          <input type="range" id="ts-delay" min="0" max="1" step="0.05" /><span
+            id="ts-delay-val"
+          ></span
+        ></label>
+      </div>
+      <label class="check-row"
+        ><input type="checkbox" id="ts-distortion" /> Дисторшн (грязный
+        звук)</label
+      >
+      <label class="check-row"
+        ><input type="checkbox" id="ts-vocoder" /> Вокодер на этой
+        дорожке</label
+      >
+      <label class="check-row"
+        ><input type="checkbox" id="ts-autovocoder" /> Автовокодер (аккорд
+        следует за нотами)</label
+      >
+      <label class="check-row"
+        ><input type="checkbox" id="ts-hidden" /> Скрыть дорожку
+        (свернуть)</label
+      >
+      <div class="sheet-actions">
+        <button class="btn btn-danger" id="ts-delete">Удалить дорожку</button>
+        <button class="btn btn-primary" id="ts-done">Готово</button>
+      </div>
     </div>
-    <div class="keyboard" id="keyboard"></div>
-  </div>
 
-  <!-- Дорожки -->
-  <div class="section">
-    <div class="section-head">
-      <h3>Дорожки</h3>
-      <button class="btn btn-ghost btn-small" id="btn-add-track">＋ Добавить</button>
+    <div class="sheet" id="sheet-project" hidden>
+      <h3>Параметры проекта</h3>
+      <label class="field"
+        >Название<input id="project-name-edit" maxlength="60"
+      /></label>
+      <p class="muted small">
+        Темп, длина петли и swing относятся только к этому проекту. Скрытые за
+        концом петли ноты не удаляются.
+      </p>
+      <button id="project-rename" class="btn btn-primary">Применить</button
+      ><button id="duplicate-track" class="btn">Дублировать дорожку</button
+      ><button id="sheet-project-close" class="btn">Закрыть</button>
     </div>
-    <div id="tracks-list" class="tracks-list"></div>
-  </div>
-</section>
+    <div class="toast" id="toast" hidden></div>
 
-<!-- ============ ЭКРАН: ВОКОДЕР / МЕШАП ============ -->
-<section id="screen-vocoder" class="screen">
-  <header class="topbar">
-    <button class="icon-btn" id="btn-vocoder-back">←</button>
-    <div class="topbar-title">
-      <h1>Вокодер / Мешап</h1>
-      <p>Голос + синтезатор · скорость и тональность</p>
-    </div>
-    <button class="icon-btn" id="btn-vocoder-export" title="Записать и скачать">⬇️</button>
-  </header>
-
-  <div class="voc-hero">
-    <div class="voc-status" id="voc-status">Вокодер выключен</div>
-    <button class="btn btn-primary btn-big" id="btn-voc-toggle">🎙️ Включить вокодер</button>
-    <div class="hero-row">
-      <button class="btn btn-ghost" id="btn-mic">🎤 Микрофон</button>
-      <button class="btn btn-ghost" id="btn-voice-file">📁 Файл голоса</button>
-    </div>
-    <input type="file" id="voice-file-input" accept="audio/*" hidden>
-    <div id="voice-file-name" class="muted center"></div>
-    <div class="hero-row">
-      <button class="btn btn-ghost" id="btn-voice-play">▶ Проиграть голос</button>
-      <button class="btn btn-ghost" id="btn-voice-stop">■ Стоп</button>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Несущий звук (синтезатор)</h3>
-    <div class="chips" id="carrier-wave">
-      <button data-wave="sawtooth" class="chip active">Пила</button>
-      <button data-wave="square" class="chip">Квадрат</button>
-      <button data-wave="triangle" class="chip">Треугольник</button>
-      <button data-wave="sine" class="chip">Синус</button>
-    </div>
-    <div class="chips" id="carrier-chord">
-      <button data-chord="major" class="chip active">Мажор</button>
-      <button data-chord="minor" class="chip">Минор</button>
-      <button data-chord="power" class="chip">Пауэр</button>
-      <button data-chord="seven" class="chip">Септаккорд</button>
-      <button data-chord="arp" class="chip">Октавный аккорд</button>
-    </div>
-    <div class="sliders">
-      <label>Тональность (полутона) <input type="range" id="voc-pitch" min="-12" max="12" value="0"><span id="voc-pitch-val">0</span></label>
-      <label>Скорость голоса <input type="range" id="voc-speed" min="0.5" max="2" step="0.05" value="1"><span id="voc-speed-val">1.00×</span></label>
-      <label>Полос вокодера <input type="range" id="voc-bands" min="4" max="16" step="2" value="12"><span id="voc-bands-val">12</span></label>
-      <label>Чувствительность <input type="range" id="voc-sens" min="0.2" max="3" step="0.1" value="1"><span id="voc-sens-val">1.0</span></label>
-      <label>Реверб <input type="range" id="voc-reverb" min="0" max="1" step="0.05" value="0.25"><span id="voc-reverb-val">25%</span></label>
-      <label>Дисторшн <input type="range" id="voc-dist" min="0" max="1" step="0.05" value="0"><span id="voc-dist-val">0%</span></label>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Мешап-пэды</h3>
-    <p class="muted small">Загрузи свои звуки или возьми готовые инструменты — жми пэд, чтобы играть. Каждый пэд можно прогнать через вокодер. Повторное нажатие на загруженный пэд останавливает его; кнопка «Стоп» сверху останавливает все загруженные звуки.</p>
-    <div class="pads" id="pads"></div>
-  </div>
-
-  <div class="section">
-    <h3>Запись результата</h3>
-    <p class="muted small">Нажми «Запись», играй / говори, затем «Стоп» — получишь WAV.</p>
-    <div class="hero-row">
-      <button class="btn btn-ghost" id="btn-voc-rec">🔴 Запись</button>
-      <button class="btn btn-ghost" id="btn-voc-rec-stop">■ Стоп и скачать</button>
-    </div>
-  </div>
-</section>
-
-<!-- ============ ЭКРАН: ИНСТРУМЕНТЫ ============ -->
-<section id="screen-instruments" class="screen">
-  <header class="topbar">
-    <button class="icon-btn" id="btn-instruments-back">←</button>
-    <div class="topbar-title">
-      <h1>Инструменты</h1>
-      <p>Все готовы — ничего настраивать не надо</p>
-    </div>
-  </header>
-  <div class="chips" id="instr-cats"></div>
-  <div id="instruments-list" class="instruments-list"></div>
-  <div class="section">
-    <h3>Свой звук</h3>
-    <p class="muted small">Загрузи аудиофайл (mp3/wav) — он станет инструментом и будет играть по клавишам с разной высотой.</p>
-    <button class="btn btn-ghost" id="btn-upload-sample">📁 Загрузить звук</button>
-    <input type="file" id="sample-file-input" accept="audio/*" hidden>
-  </div>
-</section>
-
-<!-- ============ ЭКРАН: НАСТРОЙКИ ============ -->
-<section id="screen-settings" class="screen">
-  <header class="topbar">
-    <button class="icon-btn" id="btn-settings-back">←</button>
-    <div class="topbar-title"><h1>Настройки</h1><p>UEUEU Studio</p></div>
-  </header>
-  <div class="section">
-    <div class="sliders">
-      <label>Громкость мастера <input type="range" id="set-master" min="0" max="1.5" step="0.05" value="0.9"><span id="set-master-val">90%</span></label>
-      <label>Скорость по умолчанию (BPM) <input type="range" id="set-bpm" min="60" max="180" value="120"><span id="set-bpm-val">120</span></label>
-    </div>
-    <label class="check-row"><input type="checkbox" id="set-metronome"> Метроном по умолчанию</label>
-    <label class="check-row"><input type="checkbox" id="set-autosave" checked> Автосохранение проектов</label>
-  </div>
-  <div class="section">
-    <h3>Помощь</h3>
-    <div class="tips">
-      <div class="tip"><span>?</span><p><b>Мелодия:</b> ставь ноты в сетку, играй на клавишах, меняй инструменты у дорожек, крути громкость и эффекты.</p></div>
-      <div class="tip"><span>?</span><p><b>Вокодер:</b> включи микрофон или загрузи голос, выбери синтезатор и аккорд — говори в микрофон и слушай робот-голос.</p></div>
-      <div class="tip"><span>?</span><p><b>Мешап:</b> нагрузи звуки на пэды, меняй скорость и тональность каждого — идеально для ремиксов.</p></div>
-    </div>
-  </div>
-  <div class="section"><h3>О версии и звуках</h3>
-    <p class="muted small">Первая alpha: 4 такта, одна нота на шаг каждой дорожки. Скорость сэмплов меняет и высоту звука — независимого time-stretch пока нет. Для экспорта дорожек с вокодером используй запись в реальном времени на экране «Вокодер». Записанные инструменты и синтетические пресеты отмечены отдельно. Механические звуки пока моделируются, не записаны с настоящих труб.</p>
-    <p class="muted small">40 записей, 13 инструментов из tonejs-instruments, Nicholaus P. Brosowsky (2018), CC BY 3.0. Воспроизведение с транспонированием и огибающей. Источники: VSCO / Versilian Studios, flcellogrl (cello), University of Iowa, Karoryfer. <a href="licenses/credits.html">Лицензии и атрибуция</a></p>
-  </div>
-  <div class="section">
-    <h3>Данные</h3>
-    <button class="btn btn-danger" id="btn-clear-data">🗑️ Удалить все проекты</button>
-    <p class="muted small center">UEUEU Studio 0.1 alpha · Сделано с любовью к музыке</p>
-  </div>
-</section>
-
-<!-- ============ НИЖНЯЯ НАВИГАЦИЯ ============ -->
-<nav class="bottom-nav">
-  <button data-nav="home" class="nav-btn active">🏠<span>Меню</span></button>
-  <button data-nav="studio" class="nav-btn">🎹<span>Студия</span></button>
-  <button data-nav="vocoder" class="nav-btn">🎙️<span>Вокодер</span></button>
-  <button data-nav="instruments" class="nav-btn">🎸<span>Инструменты</span></button>
-</nav>
-
-<!-- ============ МОДАЛКИ / ШТОРКИ ============ -->
-<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
-
-<div class="sheet" id="sheet-new-project" hidden>
-  <h3>Новый проект</h3>
-  <label class="field">Название
-    <input id="np-name" type="text" placeholder="Мой первый трек" maxlength="40">
-  </label>
-  <label class="field">Тип проекта
-    <div class="type-cards">
-      <button class="type-card active" data-type="melody">
-        <span class="tc-icon">🎹</span>
-        <b>Мелодия</b>
-        <small>Дорожки, клавиши, сетка нот. Для треков и битов.</small>
-      </button>
-      <button class="type-card" data-type="vocoder">
-        <span class="tc-icon">🎙️</span>
-        <b>Вокодер / Мешап</b>
-        <small>Голос + синтезатор, скорость и тональность. Для вокодеров и ремиксов.</small>
-      </button>
-    </div>
-  </label>
-  <label class="field">Темп (BPM)
-    <input id="np-bpm" type="number" min="40" max="240" value="120">
-  </label>
-  <div class="sheet-actions">
-    <button class="btn btn-ghost" id="np-cancel">Отмена</button>
-    <button class="btn btn-primary" id="np-create">Создать</button>
-  </div>
-</div>
-
-<div class="sheet" id="sheet-instrument-picker" hidden>
-  <h3>Выбрать инструмент</h3>
-  <p class="muted small">Для дорожки «<span id="picker-track-name"></span>». Нажми ▶ чтобы послушать.</p>
-  <div class="chips" id="picker-cats"></div>
-  <div id="picker-list" class="picker-list"></div>
-  <div class="sheet-actions">
-    <button class="btn btn-ghost" id="picker-cancel">Отмена</button>
-  </div>
-</div>
-
-<div class="sheet" id="sheet-track-settings" hidden>
-  <h3>Настройки дорожки</h3>
-  <p class="muted small" id="ts-track-name"></p>
-  <div class="sliders">
-    <label>Громкость <input type="range" id="ts-volume" min="0" max="1.5" step="0.05"><span id="ts-volume-val"></span></label>
-    <label>Панорама <input type="range" id="ts-pan" min="-1" max="1" step="0.05"><span id="ts-pan-val"></span></label>
-    <label>Прозрачность <input type="range" id="ts-opacity" min="0.1" max="1" step="0.05"><span id="ts-opacity-val"></span></label>
-    <label>Реверб <input type="range" id="ts-reverb" min="0" max="1" step="0.05"><span id="ts-reverb-val"></span></label>
-    <label>Дилэй <input type="range" id="ts-delay" min="0" max="1" step="0.05"><span id="ts-delay-val"></span></label>
-  </div>
-  <label class="check-row"><input type="checkbox" id="ts-distortion"> Дисторшн (грязный звук)</label>
-  <label class="check-row"><input type="checkbox" id="ts-vocoder"> Вокодер на этой дорожке</label>
-  <label class="check-row"><input type="checkbox" id="ts-autovocoder"> Автовокодер (аккорд следует за нотами)</label>
-  <label class="check-row"><input type="checkbox" id="ts-hidden"> Скрыть дорожку (свернуть)</label>
-  <div class="sheet-actions">
-    <button class="btn btn-danger" id="ts-delete">Удалить дорожку</button>
-    <button class="btn btn-primary" id="ts-done">Готово</button>
-  </div>
-</div>
-
-<div class="toast" id="toast" hidden></div>
-
-<script src="native.js"></script>
-<script src="storage.js"></script>
-<script src="audio.js"></script>
-<script src="app.js"></script>
-</body>
+    <script src="native.js"></script>
+    <script src="storage.js"></script>
+    <script src="model.js"></script>
+    <script src="audio.js"></script>
+    <script src="presets.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
