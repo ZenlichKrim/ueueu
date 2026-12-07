@@ -63,7 +63,14 @@
   document.querySelectorAll('.nav-btn').forEach(function (b) {
     b.addEventListener('click', function () {
       var nav = b.getAttribute('data-nav');
-      if ((nav === 'studio') && !currentProject) { toast('Сначала создай проект'); showScreen('home'); return; }
+      if (nav === 'studio') {
+        if (!currentProject || currentProject.type!=='melody') { toast('Открой или создай проект типа «Мелодия»'); showScreen('home'); return; }
+        enterStudio();return;
+      }
+      if(nav==='vocoder'){
+        if(!currentProject || currentProject.type!=='vocoder'){openNewProject('vocoder');return;}
+        restoreVocoderProject();
+      }
       showScreen(nav);
     });
   });
@@ -517,7 +524,7 @@
       if (!tr) return;
       if (id === 'ts-distortion') tr.distortion = this.checked;
       if (id === 'ts-vocoder') tr.vocoder = this.checked;
-      if (id === 'ts-autovocoder') tr.autovocoder = this.checked;
+      if (id === 'ts-autovocoder') {tr.autovocoder = this.checked;if(this.checked){tr.vocoder=true;$('ts-vocoder').checked=true;}}
       if (id === 'ts-hidden') tr.hidden = this.checked;
       engine.updateTrackChain(tr); touchProject(); renderTracks();
     });

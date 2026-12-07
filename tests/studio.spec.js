@@ -97,3 +97,17 @@ test('Vocoder carries a real-time modulator; distortion can be toggled repeatedl
   expect(result.peak).toBeGreaterThan(0.001);expect(result.first&&result.off&&result.on).toBe(true);
   expect(errors).toEqual([]);
 });
+test('Bottom navigation keeps project types separate',async({page})=>{
+  const errors=await load(page);
+  await project(page);
+  await page.locator('[data-nav="home"]').click();
+  await page.locator('[data-nav="studio"]').click();
+  await expect(page.locator('#studio-project-name')).toHaveText('Тестовый трек');
+  await page.locator('[data-nav="vocoder"]').click();
+  await expect(page.locator('#sheet-new-project')).toBeVisible();
+  await expect(page.locator('.type-card.active')).toHaveAttribute('data-type','vocoder');
+  await page.locator('#np-create').click();
+  await page.locator('[data-nav="studio"]').click();
+  await expect(page.locator('#screen-home')).toHaveClass(/active/);
+  expect(errors).toEqual([]);
+});
