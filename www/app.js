@@ -193,7 +193,7 @@
           " · " +
           (p.bpm || 120) +
           " BPM · " +
-          (p.tracks ? p.tracks.length : 0) +
+          ((p.tracks?.length || 0) + (p.audioTracks?.length || 0)) +
           " дорожек</small></div>" +
           '<button class="pc-del" title="Удалить">×</button>';
         card.addEventListener("click", function () {
@@ -1300,61 +1300,32 @@
 
   // ---------- Выбор инструмента ----------
   function renderPickerCats() {
-    var wrap = $("picker-cats");
-    wrap.innerHTML = "";
-    A.instrumentCategories().forEach(function (c) {
-      var b = document.createElement("button");
-      b.className = "chip" + (c === pickerCat ? " active" : "");
-      b.textContent =
-        c +
-        " / " +
-        (c === "Все"
-          ? A.catalog().length
-          : c === "Мои записи"
-            ? Object.keys(engine.samples).length
-            : A.catalog().filter(function (i) {
-                return i.cat === c;
-              }).length);
-      b.addEventListener("click", function () {
-        pickerCat = c;
-        renderPickerCats();
-        renderPickerList();
-      });
-      wrap.appendChild(b);
+    SoundLibrary.categories($("picker-cats"), pickerCat, function (cat) {
+      pickerCat = cat;
+      renderPickerCats();
+      renderPickerList();
     });
   }
+  function ownInstruments() {
+    return Object.keys(engine.samples).map((id) => ({
+      id,
+      name: engine.sampleNames[id] || "Моя запись",
+      cat: "Мои записи",
+      family: "own",
+      desc: "Ваш аудиофайл · сэмплер",
+      samples: [{ midi: 60, buffer: engine.samples[id] }],
+      previewMidi: 60,
+    }));
+  }
   function renderPickerList() {
-    var list = $("picker-list");
-    list.innerHTML = "";
-    var tr = null;
-    if (currentProject)
-      for (var i = 0; i < currentProject.tracks.length; i++)
-        if (currentProject.tracks[i].id === pickerTrackId)
-          tr = currentProject.tracks[i];
-    A.catalog().forEach(function (inst) {
-      if (pickerCat !== "Все" && inst.cat !== pickerCat) return;
-      if (
-        !(inst.name + " " + inst.cat + " " + inst.desc)
-          .toLowerCase()
-          .includes($("picker-search").value.toLowerCase())
-      )
-        return;
-      var card = document.createElement("div");
-      card.className =
-        "instrument-card" + (tr && tr.instrument === inst.id ? " current" : "");
-      card.innerHTML =
-        '<div class="ic-icon">' +
-        inst.cat.slice(0, 2).toUpperCase() +
-        '</div><div class="ic-info"><b>' +
-        esc(inst.name) +
-        "</b><small>" +
-        esc(inst.desc) +
-        '</small></div><button class="ic-play">▶</button>';
-      card.querySelector(".ic-play").addEventListener("click", function (e) {
-        e.stopPropagation();
-        engine.preview(inst.id, 60);
-      });
-      card.addEventListener("click", function () {
+    var tr = currentProject?.tracks.find((t) => t.id === pickerTrackId),
+      query = $("picker-search").value;
+    const items = A.catalog()
+      .concat(ownInstruments())
+      .filter((i) => SoundLibrary.matches(i, pickerCat, query));
+    SoundLibrary.grouped($("picker-list"), items, {
+      currentId: tr?.instrument,
+      choose: function (inst) {
         if (!tr) return;
         remember();
         if (
@@ -1363,50 +1334,20 @@
         )
           tr.name = inst.name;
         tr.instrument = inst.id;
-        engine.preview(inst.id, 60);
+        engine.preview(inst.id, inst.previewMidi || 60);
         touchProject();
         renderTrackChips();
+        renderPianoRoll();
         renderTracks();
         closeSheets();
-        toast("Инструмент: " + inst.name);
-      });
-      list.appendChild(card);
+        toast("Выбран: " + inst.name);
+      },
     });
-    if (!list.children.length)
-      list.innerHTML = '<p class="muted">По запросу ничего не найдено</p>';
-    // Свои звуки
-    Object.keys(engine.samples).forEach(function (sid) {
-      if (pickerCat !== "Все" && pickerCat !== "Мои записи") return;
-      if (
-        !(engine.sampleNames[sid] || "Мой звук")
-          .toLowerCase()
-          .includes($("picker-search").value.toLowerCase())
-      )
-        return;
-      var card = document.createElement("div");
-      card.className =
-        "instrument-card" + (tr && tr.instrument === sid ? " current" : "");
-      card.innerHTML =
-        '<div class="ic-icon"></div><div class="ic-info"><b>' +
-        esc(engine.sampleNames[sid] || "Мой звук") +
-        '</b><small>Твой загруженный звук</small></div><button class="ic-play">▶</button>';
-      card.querySelector(".ic-play").addEventListener("click", function (e) {
-        e.stopPropagation();
-        engine.preview(sid, 60);
-      });
-      card.addEventListener("click", function () {
-        if (!tr) return;
-        remember();
-        tr.instrument = sid;
-        tr.name = engine.sampleNames[sid] || "Сэмпл";
-        engine.preview(sid, 60);
-        touchProject();
-        renderTrackChips();
-        renderTracks();
-        closeSheets();
-      });
-      list.appendChild(card);
-    });
+    if (!items.length)
+      $("picker-list").innerHTML =
+        '<p class="library-empty">Нет подходящих звуков. Измените запрос или категорию.</p>';
+    $("picker-result-count").textContent =
+      items.length + " звуков · касание — выбрать, кнопка — прослушать";
   }
   function openInstrumentPicker(trackId) {
     pickerTrackId = trackId;
@@ -1638,93 +1579,76 @@
 
   // ---------- Браузер инструментов ----------
   function renderBrowserCats() {
-    var wrap = $("instr-cats");
-    wrap.innerHTML = "";
-    A.instrumentCategories().forEach(function (c) {
-      var b = document.createElement("button");
-      b.className = "chip" + (c === browserCat ? " active" : "");
-      b.textContent =
-        c +
-        " / " +
-        (c === "Все"
-          ? A.catalog().length
-          : c === "Мои записи"
-            ? Object.keys(engine.samples).length
-            : A.catalog().filter(function (i) {
-                return i.cat === c;
-              }).length);
-      b.addEventListener("click", function () {
-        browserCat = c;
+    SoundLibrary.categories($("instr-cats"), browserCat, function (cat) {
+      browserCat = cat;
+      renderBrowserCats();
+      renderBrowserList();
+    });
+    if ($("home-categories"))
+      SoundLibrary.categories($("home-categories"), "Все", function (cat) {
+        browserCat = cat;
         renderBrowserCats();
         renderBrowserList();
+        showScreen("instruments");
       });
-      wrap.appendChild(b);
-    });
   }
   function renderBrowserList() {
-    var list = $("instruments-list");
-    list.innerHTML = "";
-    A.catalog().forEach(function (inst) {
-      if (browserCat !== "Все" && inst.cat !== browserCat) return;
-      var source = $("instrument-source").value;
-      if (
-        (source === "recorded" && !inst.recorded) ||
-        (source === "synth" && inst.recorded)
-      )
-        return;
-      if (
-        !(inst.name + " " + inst.cat + " " + inst.desc)
-          .toLowerCase()
-          .includes($("instrument-search").value.toLowerCase())
-      )
-        return;
-      var card = document.createElement("div");
-      card.className = "instrument-card";
-      card.innerHTML =
-        '<div class="ic-icon">' +
-        inst.cat.slice(0, 2).toUpperCase() +
-        '</div><div class="ic-info"><b>' +
-        esc(inst.name) +
-        "</b><small>" +
-        esc(inst.desc) +
-        '</small></div><button class="ic-play">▶</button>';
-      card.querySelector(".ic-play").addEventListener("click", function (e) {
-        e.stopPropagation();
-        engine.preview(inst.id, 60);
-      });
-      card.addEventListener("click", function () {
-        engine.preview(inst.id, 60);
-      });
-      list.appendChild(card);
-    });
-    if (browserCat === "Все" || browserCat === "Мои записи")
-      Object.keys(engine.samples).forEach(function (sid) {
-        var name = engine.sampleNames[sid] || "Моя запись";
-        if (
-          !name
-            .toLowerCase()
-            .includes($("instrument-search").value.toLowerCase())
-        )
-          return;
-        var card = document.createElement("div");
-        card.className = "instrument-card";
-        card.innerHTML =
-          '<div class="ic-icon">REC</div><div class="ic-info"><b>' +
-          esc(name) +
-          '</b><small>Импортированная аудиозапись</small></div><button class="ic-play" aria-label="Прослушать запись">▶</button>';
-        card.onclick = function () {
-          engine.preview(sid, 60);
-        };
-        list.appendChild(card);
-      });
+    const query = $("instrument-search").value,
+      source = $("instrument-source").value;
+    const items = A.catalog()
+      .concat(ownInstruments())
+      .filter((i) => SoundLibrary.matches(i, browserCat, query, source));
+    SoundLibrary.grouped($("instruments-list"), items);
     $("instrument-count").textContent =
-      list.children.length +
-      " / " +
-      A.catalog().length +
-      " записанных инструментов";
-    if (!list.children.length)
-      list.innerHTML = '<p class="muted">По запросу ничего не найдено</p>';
+      items.length +
+      " звуков · " +
+      (browserCat === "Все" ? "все категории" : browserCat);
+    if (!items.length)
+      $("instruments-list").innerHTML =
+        '<p class="library-empty">По запросу ничего не найдено. Попробуйте другую категорию.</p>';
   }
+  window.addEventListener("sound-favorites-changed", function () {
+    if ($("instrument-source").value === "favorites") renderBrowserList();
+  });
+  window.addEventListener("sound-error", (e) => toast(e.detail));
+  window.addEventListener("sound-use", function (e) {
+    const inst = A.catalog()
+      .concat(ownInstruments())
+      .find((i) => i.id === e.detail);
+    if (!inst) return;
+    sequencer.stop();
+    MashupStudio.stop();
+    let tr;
+    if (!currentProject) {
+      currentProject = createProject("Новый трек", "melody", 120);
+      tr = currentProject.tracks[0];
+    } else {
+      remember();
+      tr = {
+        id: uid(),
+        notes: [],
+        volume: 0.8,
+        pan: 0,
+        opacity: 1,
+        reverb: 0.1,
+        delay: 0,
+      };
+      currentProject.tracks.push(tr);
+    }
+    tr.name = inst.name;
+    tr.instrument = inst.id;
+    if (currentProject.type === "mashup") {
+      tr.kind = "notes";
+      tr.start = 0;
+      tr.clips = [];
+    }
+    selectedTrackId = tr.id;
+    focusedNote = null;
+    PianoGestures.reset();
+    touchProject();
+    enterStudio();
+    toast("Дорожка: " + inst.name);
+  });
   $("instrument-search").oninput = renderBrowserList;
   $("instrument-source").onchange = renderBrowserList;
   $("picker-search").oninput = renderPickerList;
@@ -1866,7 +1790,9 @@
         i.icon = i.cat.slice(0, 2).toUpperCase();
       });
       $("home-sound-count").textContent =
-        A.catalog().length + " записанных инструментов";
+        A.catalog().length + " звуков в банке";
+      $("bank-total").textContent = A.catalog().length;
+      $("bank-categories").textContent = A.instrumentCategories().length - 2;
       renderBrowserCats();
       renderBrowserList();
     })

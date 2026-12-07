@@ -692,7 +692,39 @@
   function findInstrument(id) {
     for (var i = 0; i < INSTRUMENTS.length; i++)
       if (INSTRUMENTS[i].id === id) return INSTRUMENTS[i];
-    return INSTRUMENTS[0];
+    if (id?.startsWith("custom-") && engine?.samples[id])
+      return {
+        id: id,
+        name: engine.sampleNames[id] || "Моя запись",
+        cat: "Мои записи",
+        desc: "Импортированный аудиофайл",
+        available: true,
+        recorded: true,
+        samples: [{ midi: 60, buffer: engine.samples[id] }],
+        play(context, dest, midi, t, dur, vel) {
+          const src = context.createBufferSource(),
+            gain = context.createGain();
+          src.buffer = engine.samples[id];
+          src.playbackRate.value = 2 ** ((midi - 60) / 12);
+          gain.gain.value = 0.6 * vel;
+          src.connect(gain);
+          gain.connect(dest);
+          src.start(t);
+          gain.gain.setTargetAtTime(0, t + dur, 0.01);
+          src.stop(t + dur + 0.08);
+          return src;
+        },
+      };
+    return {
+      id: id,
+      name: "Недоступный инструмент",
+      cat: "Нет звука",
+      desc: "Исходный инструмент не найден",
+      available: false,
+      play: function () {
+        return null;
+      },
+    };
   }
   function instrumentCategories() {
     var seen = {},
@@ -1025,12 +1057,21 @@
         return;
       }
     }
-    this.previewSource = findInstrument(instrumentId).play(
+    var instrument = findInstrument(instrumentId);
+    if (instrument.available === false) {
+      window.dispatchEvent(
+        new CustomEvent("sound-error", {
+          detail: "Инструмент недоступен. Выберите звук из библиотеки.",
+        }),
+      );
+      return;
+    }
+    this.previewSource = instrument.play(
       ctx,
       this.master,
       midi || 60,
       t,
-      0.5,
+      instrument.previewDuration || 0.9,
       0.9,
     );
     var self = this;
@@ -1166,6 +1207,13 @@
             it.desc =
               "Записанный инструмент · " + buffers.length + " опорных сэмпла";
             it.recorded = true;
+            it.available = true;
+            it.family = "acoustic";
+            it.samples = buffers;
+            it.source = "https://github.com/nbrosowsky/tonejs-instruments";
+            it.author = "Tone.js Instruments / источники в лицензиях";
+            it.license = "CC BY 3.0";
+            it.previewMidi = it.cat === "Басы" ? 48 : 60;
             it.play = function (context, dest, midi, t, dur, vel) {
               var nearest = buffers.reduce(function (a, b) {
                 return Math.abs(a.midi - midi) < Math.abs(b.midi - midi)
@@ -1208,6 +1256,14 @@
               cat: item.cat,
               icon: item.cat.slice(0, 2).toUpperCase(),
               recorded: true,
+              available: true,
+              family: "field",
+              samples: [{ midi: item.root, buffer: buffer }],
+              source: item.source,
+              license: item.license,
+              author: item.source.includes("virtuosity")
+                ? "Virtuosity / Karoryfer"
+                : "OLPC Berklee",
               desc:
                 "Аудиозапись · " +
                 item.license +
@@ -1238,6 +1294,66 @@
             if (existing) Object.assign(existing, it);
             else INSTRUMENTS.push(it);
           }),
+        );
+      })
+      .then(async function () {
+        const response = await fetch("samples/electronic.json");
+        if (!response.ok) throw Error("Электронный банк недоступен");
+        const list = await response.json();
+        await Promise.all(
+          list.map(async (item) => {
+            const response = await fetch(item.file);
+            if (!response.ok) throw Error("Не загружен " + item.name);
+            const buffer = await ctx.decodeAudioData(
+              await response.arrayBuffer(),
+            );
+            let peak = 0;
+            for (let ch = 0; ch < buffer.numberOfChannels; ch++)
+              for (const x of buffer.getChannelData(ch))
+                peak = Math.max(peak, Math.abs(x));
+            const level = Math.min(24, 0.65 / Math.max(0.01, peak));
+            INSTRUMENTS.push({
+              ...item,
+              recorded: true,
+              available: true,
+              family: "electronic",
+              samples: [{ midi: item.root, buffer }],
+              previewMidi:
+                item.cat === "Синт-басы" ? 48 : item.pitched ? 60 : 60,
+              previewDuration: item.cat === "Пэды" ? 2 : 1.2,
+              desc:
+                (item.pitched
+                  ? "Сэмплированный тембр"
+                  : "One-shot · относительная высота") +
+                " · " +
+                item.author,
+              play(context, dest, midi, t, dur, vel) {
+                const source = context.createBufferSource(),
+                  gain = context.createGain();
+                source.buffer = buffer;
+                source.playbackRate.value = 2 ** ((midi - item.root) / 12);
+                source.connect(gain);
+                gain.connect(dest);
+                const amplitude = level * vel * 0.7;
+                gain.gain.setValueAtTime(0, t);
+                gain.gain.linearRampToValueAtTime(amplitude, t + 0.006);
+                source.start(t);
+                if (item.pitched) {
+                  const end = t + Math.max(0.04, dur);
+                  gain.gain.setValueAtTime(amplitude, end);
+                  gain.gain.linearRampToValueAtTime(0, end + 0.12);
+                  source.stop(end + 0.13);
+                }
+                return source;
+              },
+            });
+          }),
+        );
+        // Stable category/name ordering: asynchronous network completion never determines the bank layout.
+        INSTRUMENTS.sort(
+          (a, b) =>
+            a.cat.localeCompare(b.cat, "ru") ||
+            a.name.localeCompare(b.name, "ru"),
         );
       })
       .catch(
@@ -1369,6 +1485,9 @@
         "Для вокодера используй запись результата в реальном времени",
       );
     await engine.loadRecorded();
+    for (const track of project.tracks)
+      if (!track.muted && findInstrument(track.instrument).available === false)
+        throw Error("Не найден инструмент: " + track.instrument);
     var sr = 44100;
     var bpm = project.bpm || 120;
     var stepDur = 60 / bpm / 4;

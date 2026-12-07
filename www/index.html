@@ -6,9 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0e0f11" />
+    <meta name="theme-color" content="#141719" />
     <title>UEUEU Studio — мобильная студия</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="workspace.css" />
   </head>
   <body>
     <!-- ============ ЭКРАН: ГЛАВНОЕ МЕНЮ ============ -->
@@ -17,27 +18,33 @@
         <div class="logo" aria-label="UEUEU">u.</div>
         <div class="topbar-title">
           <h1>UEUEU<span class="wordmark-sub"> / STUDIO</span></h1>
-          <p>WORKSPACE / 04</p>
+          <p>WORKSPACE / 05</p>
         </div>
         <button class="icon-btn" id="btn-settings" title="Настройки">≡</button>
       </header>
 
       <div class="home-hero">
-        <div class="eyebrow">MOBILE WORKSTATION / 0.4</div>
-        <h2>Место для<br />твоего звука.</h2>
-        <p>
-          От первого паттерна до собственного звучания.<br />Без настройки
-          плагинов. Без лишнего.
-        </p>
-        <button class="btn btn-primary btn-big" id="btn-new-project">
-          <span>Новый проект</span><span>+</span>
-        </button>
-        <div class="hero-row">
-          <button class="btn btn-ghost" id="btn-new-vocoder">
-            Мешап / Аудио
+        <div class="eyebrow">
+          ВАША ЛОКАЛЬНАЯ СТУДИЯ <span class="status-dot"></span> OFFLINE
+        </div>
+        <h2>Начни со звука.<br /><em>Собери свой трек.</em></h2>
+        <p>Записи, ноты и ритм — в одном рабочем пространстве.</p>
+        <div class="create-grid">
+          <button id="btn-new-project" class="create-card">
+            <span class="create-number">01 / COMPOSE</span
+            ><b>Написать музыку<span>↗</span></b
+            ><small>Пиано-ролл, бас, ударные и аккорды</small
+            ><span class="create-wave notes-art" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
           </button>
-          <button class="btn btn-ghost" id="btn-browse-instruments">
-            Библиотека звука
+          <button id="btn-new-vocoder" class="create-card audio-create">
+            <span class="create-number">02 / ARRANGE</span
+            ><b>Собрать мешап<span>↗</span></b
+            ><small>Аудиоклипы и параллельные мелодии</small
+            ><span class="create-wave audio-art" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></span>
           </button>
         </div>
       </div>
@@ -57,12 +64,31 @@
       </div>
 
       <div class="library-banner">
-        <div class="eyebrow">SOUND LIBRARY</div>
-        <h3 id="home-sound-count">Готовые инструменты</h3>
-        <p>Ударные · струнные · духовые · механика · записанные текстуры</p>
-        <div class="wave-decoration" aria-hidden="true">
-          ▂ ▄ ▆ ▃ █ ▅ ▂ ▇ ▄ ▆ ▂ ▅ ▃ ▇ ▂ ▄ ▆ ▃ █ ▅
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">БАНК ЗВУКОВ</div>
+            <h3 id="home-sound-count">Загрузка банка…</h3>
+          </div>
+          <button id="btn-browse-instruments" class="btn btn-ghost">
+            Открыть ↗
+          </button>
         </div>
+        <p>
+          Акустика, электронные сэмплы, пэды, синт-басы, ударные и шумы. Разные
+          источники — не варианты одного пианино.
+        </p>
+        <div class="bank-stats">
+          <div><strong id="bank-total">—</strong><span>звуков</span></div>
+          <div>
+            <strong id="bank-categories">—</strong><span>категорий</span>
+          </div>
+          <div><strong>100%</strong><span>локально</span></div>
+        </div>
+        <div
+          id="home-categories"
+          class="category-grid home-categories"
+          aria-label="Быстрый выбор категории"
+        ></div>
       </div>
       <footer class="home-foot muted">UEUEU STUDIO · OFFLINE FIRST</footer>
     </section>
@@ -271,7 +297,7 @@
           + Дорожка</button
         ><button class="btn btn-ghost btn-small" id="btn-add-kit">
           + Drum kit</button
-        ><span class="muted small">Локальное сохранение · 0.4 alpha</span>
+        ><span class="muted small">Локальное сохранение · 0.5 alpha</span>
       </div>
     </section>
 
@@ -282,7 +308,7 @@
         <button id="mash-back" class="icon-btn" aria-label="Назад">←</button>
         <div class="topbar-title">
           <h1 id="mash-name">Мешап</h1>
-          <p>AUDIO + NOTES / 04</p>
+          <p>ARRANGEMENT / 05</p>
         </div>
         <button
           id="mash-export"
@@ -497,8 +523,8 @@
       <header class="topbar">
         <button class="icon-btn" id="btn-instruments-back">←</button>
         <div class="topbar-title">
-          <h1>Инструменты</h1>
-          <p>Записи инструментов и реальных предметов</p>
+          <h1>Библиотека</h1>
+          <p>Найти. Послушать. Играть.</p>
         </div>
         <button class="btn btn-small" id="btn-preview-stop">Стоп</button>
       </header>
@@ -509,18 +535,51 @@
           placeholder="Поиск: бочка, металл, гитара…"
           aria-label="Поиск инструментов"
         /><select id="instrument-source" aria-label="Источник звука">
-          <option value="all">Все записи</option>
-          <option value="recorded">Записанные</option>
+          <option value="all">Весь банк</option>
+          <option value="acoustic">Акустика</option>
+          <option value="electronic">Электроника</option>
+          <option value="favorites">Избранное</option>
         </select>
       </div>
       <p id="instrument-count" class="muted small"></p>
-      <h3 class="category-heading">Категории записей</h3>
-      <div
-        class="category-grid"
-        id="instr-cats"
-        aria-label="Категории звуков"
-      ></div>
-      <div id="instruments-list" class="instruments-list"></div>
+      <div class="library-layout">
+        <aside class="library-sidebar">
+          <h3 class="category-heading">КАТЕГОРИИ</h3>
+          <div
+            class="category-grid"
+            id="instr-cats"
+            aria-label="Категории звуков"
+          ></div>
+        </aside>
+        <div class="library-results">
+          <div id="sound-detail" class="sound-detail" hidden>
+            <div class="sound-detail-top">
+              <div>
+                <span id="sound-detail-category" class="eyebrow"></span>
+                <h2 id="sound-detail-name"></h2>
+              </div>
+              <button
+                id="sound-detail-play"
+                aria-label="Повторить прослушивание"
+              >
+                ▶
+              </button>
+            </div>
+            <canvas
+              id="sound-detail-wave"
+              width="600"
+              height="60"
+              aria-label="Волна исходной записи"
+            ></canvas>
+            <p id="sound-detail-description"></p>
+            <small id="sound-detail-source"></small
+            ><button id="sound-detail-use" class="btn btn-primary">
+              Добавить в проект ↗
+            </button>
+          </div>
+          <div id="instruments-list" class="instruments-list"></div>
+        </div>
+      </div>
       <div class="section">
         <h3>Свой звук</h3>
         <p class="muted small">
@@ -582,9 +641,10 @@
         </p>
         <h3>Источники звуков</h3>
         <p class="muted small">
-          Основная библиотека содержит только аудиозаписи: 20 мелодических
-          инструментов (61 опорный сэмпл) и 24 записи ударных, предметов и
-          атмосфер. Библиотека не подменяет настоящие звуки осцилляторами.
+          88 звуков в отдельных категориях: 20 акустических инструментов, 24
+          записи ударных/предметов/атмосфер и 44 электронных сэмпла. Электроника
+          — готовые аудиофайлы авторов, включая записи синтезаторов, а не
+          акустические инструменты и не генерируемые приложением тоны.
           Синтетические пресеты 0.2 скрыты; старые проекты могут по-прежнему
           использовать их.
           <a href="licenses/credits.html">Источники и лицензии</a>.
@@ -596,7 +656,7 @@
           Удалить все проекты
         </button>
         <p class="muted small center">
-          UEUEU Studio 0.4 alpha · Сделано с любовью к музыке
+          UEUEU Studio 0.5 alpha · Сделано с любовью к музыке
         </p>
       </div>
     </section>
@@ -670,6 +730,7 @@
         id="picker-cats"
         aria-label="Категории в выборе инструмента"
       ></div>
+      <p id="picker-result-count" class="muted small"></p>
       <div id="picker-list" class="picker-list"></div>
       <div class="sheet-actions">
         <button class="btn btn-ghost" id="picker-cancel">Отмена</button>
@@ -789,6 +850,8 @@
     <script src="direct-edit.js"></script>
     <script src="piano-gestures.js"></script>
     <script src="mashup.js"></script>
+    <script src="sound-library.js"></script>
+    <script src="workspace.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

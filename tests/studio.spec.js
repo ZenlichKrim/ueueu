@@ -3,7 +3,7 @@ async function load(page) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await page.waitForFunction(() => window.UEUEU?.catalog().length === 44);
+  await page.waitForFunction(() => window.UEUEU?.catalog().length === 88);
   await page.evaluate(() => StudioReady);
   return errors;
 }
@@ -115,6 +115,13 @@ test("Imported audio survives restart in IndexedDB", async ({ page }) => {
   await page.waitForFunction(
     () => Object.keys(UEUEU.engine.samples).length === 1,
   );
+  expect(
+    await page.evaluate(() => {
+      const id = Object.keys(UEUEU.engine.samples)[0],
+        i = UEUEU.findInstrument(id);
+      return { name: i.name, available: i.available, category: i.cat };
+    }),
+  ).toEqual({ name: "voice.wav", available: true, category: "Мои записи" });
   expect(errors).toEqual([]);
 });
 test("Vocoder carries a real-time modulator; distortion can be toggled repeatedly", async ({
@@ -257,10 +264,10 @@ test("Drum grid edits the same notes, supports bars, and library search filters 
   await expect(page.locator("#instruments-list")).toContainText("ничего");
   await page.locator("#instrument-search").fill("");
   await expect(page.locator("#instruments-list .instrument-card")).toHaveCount(
-    44,
+    88,
   );
   const count = await page.evaluate(() => UEUEU.catalog().length);
-  expect(count).toBe(44);
+  expect(count).toBe(88);
   expect(errors).toEqual([]);
 });
 test("Legacy projects migrate with intact notes; shared timing includes swing and polyphony", async ({

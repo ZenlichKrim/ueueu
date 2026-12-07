@@ -12,3 +12,5 @@ www/native.js
 .venv/
 
 .arena/
+
+__pycache__/

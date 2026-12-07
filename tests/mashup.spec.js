@@ -73,10 +73,7 @@ test("Visible multi-row categories filter recordings in both library and picker"
   await page.locator("#btn-new-project").click();
   await page.locator("#np-create").click();
   await page.locator("#btn-add-track").click();
-  await page
-    .locator("#picker-cats button")
-    .filter({ hasText: "Ударные" })
-    .click();
+  await page.locator('#picker-cats button[data-category="Ударные"]').click();
   await expect(page.locator("#picker-list")).toContainText("Бочка");
   const onlyRecordings = await page.evaluate(() =>
     UEUEU.catalog().every((i) => i.recorded),
