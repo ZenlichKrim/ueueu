@@ -1,0 +1,15 @@
+# Build artifacts
+/build/
+/dist/*.apk
+/dist/*.idsig
+/.cache/
+/node_modules/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+
+# Android build output
+/android/build/
+/android/app/build/
+/android/app/src/main/assets/www/

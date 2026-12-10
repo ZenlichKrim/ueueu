@@ -1,0 +1,4 @@
+lichess-org/chess-openings — база дебютов ECO.
+Источник: https://github.com/lichess-org/chess-openings
+Лицензия: CC0 1.0 Universal (общественное достояние).
+Локальная копия: vendor/chess-openings/*.tsv

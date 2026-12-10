@@ -1,0 +1,16 @@
+{
+  "name": "chess-trainer-offline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline Android chess training app",
+  "scripts": {
+    "generate": "python3 tools/generate_puzzles.py && python3 tools/generate_openings.py && python3 tools/generate_lessons.py",
+    "build:apk": "bash tools/build_apk.sh",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "aaptjs3": "2.0.2",
+    "apk_sign_ts": "1.0.1"
+  }
+}

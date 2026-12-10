@@ -1,0 +1,2 @@
+# Needed only for regenerating the puzzle/opening/lesson content.
+python-chess==1.999
