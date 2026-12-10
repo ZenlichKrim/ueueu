@@ -1,4 +1,4 @@
-const CACHE = 'chess-trainer-v1';
+const CACHE = 'chess-trainer-v2';
 const CORE = [
   './', './index.html', './app.css', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',

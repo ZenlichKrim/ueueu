@@ -162,7 +162,11 @@
 
     setMode(mode) {
       App.state.play.mode = mode;
-      document.querySelectorAll('#modeRow .chip').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      document.querySelectorAll('#modeRow .chip').forEach((b) => {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       App.el('computerRow').classList.toggle('hidden', mode !== 'computer');
       App.el('analysisRow').classList.toggle('hidden', mode === 'computer');
       App.applyOrientation();
@@ -182,7 +186,7 @@
       App.state.play.waitingComputer = false;
       App.state.play.lastEval = 0;
       App.el('classification').classList.add('hidden');
-      App.el('evalWhite').style.height = '50%';
+      App.el('evalWhite').style.width = '50%';
       App.el('evalLabel').textContent = '0.0';
       if (!silent) {
         App.state.progress.games += 1;
@@ -338,7 +342,7 @@
         App.state.play.gameStarted = false;
         App.state.play.generation++;
         App.el('classification').classList.add('hidden');
-        App.el('evalWhite').style.height = '50%';
+        App.el('evalWhite').style.width = '50%';
         App.el('evalLabel').textContent = '0.0';
         App.renderPlay();
         App.toast('Позиция загружена');
@@ -391,7 +395,7 @@
     renderEval() {
       const cp = App.state.play.lastEval || 0;
       const pct = 50 + Math.max(-45, Math.min(45, cp / 10));
-      App.el('evalWhite').style.height = pct + '%';
+      App.el('evalWhite').style.width = pct + '%';
       App.el('evalLabel').textContent = formatEval(cp);
     },
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0c120d">
+<meta name="theme-color" content="#1d1c1a">
 <meta name="description" content="Офлайн-тренер по шахматам: игра с собой и против движка, классификация ходов, 3865 дебютов, 540 задач и 17 уроков.">
 <title>Шахматный тренер</title>
 <link rel="manifest" href="manifest.json">
@@ -27,53 +27,57 @@
   <main id="main">
     <!-- ===================== ИГРА ===================== -->
     <section class="tab active" id="tab-play">
-      <div class="mode-row" id="modeRow">
-        <button class="chip active" data-mode="self">Сам с собой</button>
-        <button class="chip" data-mode="computer">Против движка</button>
-        <button class="chip" data-mode="analysis">Анализ</button>
+      <div class="mode-row" id="modeRow" role="group" aria-label="Режим партии">
+        <button class="chip active" data-mode="self" aria-pressed="true">Своя партия</button>
+        <button class="chip" data-mode="computer" aria-pressed="false">С компьютером</button>
+        <button class="chip" data-mode="analysis" aria-pressed="false">Разбор</button>
       </div>
       <div class="option-row hidden" id="computerRow">
         <label>Играю
           <select id="playerColor"><option value="w">белыми</option><option value="b">чёрными</option></select>
         </label>
-        <label>Уровень
-          <select id="level"><option value="easy">Лёгкий</option><option value="medium" selected>Средний</option><option value="hard">Сложный</option><option value="master">Мастер</option></select>
-        </label>
-      </div>
-      <div class="option-row" id="analysisRow">
-        <label>Глубина анализа
-          <select id="analysisLevel"><option value="fast">Быстро</option><option value="normal" selected>Обычно</option><option value="deep">Глубоко</option></select>
+        <label>Сила
+          <select id="level"><option value="easy">Лёгкая</option><option value="medium" selected>Средняя</option><option value="hard">Сильная</option><option value="master">Мастер</option></select>
         </label>
         <label class="check"><input type="checkbox" id="analyzeBoth" checked> оценивать оба цвета</label>
       </div>
+      <div class="option-row hidden" id="analysisRow">
+        <label>Глубина
+          <select id="analysisLevel"><option value="fast">Быстро</option><option value="normal" selected>Обычно</option><option value="deep">Глубоко</option></select>
+        </label>
+        <span class="dim">Оценка ходов Stockfish</span>
+      </div>
 
       <div class="board-area">
-        <div class="eval-wrap">
-          <div class="eval-bar"><div class="eval-white" id="evalWhite"></div></div>
+        <div class="eval-wrap" aria-label="Оценка позиции">
           <span class="eval-label" id="evalLabel">0.0</span>
+          <div class="eval-bar"><div class="eval-white" id="evalWhite"></div></div>
         </div>
         <div id="playBoard" class="board-holder"></div>
       </div>
 
-      <div id="classification" class="class-card hidden"></div>
+      <div id="classification" class="class-card hidden" aria-live="polite"></div>
 
-      <div class="btn-row">
-        <button class="btn" id="btnNew">Новая</button>
-        <button class="btn" id="btnFlip">⇄</button>
-        <button class="btn" id="btnUndo">↶</button>
-        <button class="btn" id="btnHint">Подсказка</button>
-        <button class="btn" id="btnPgn">PGN</button>
+      <div class="game-toolbar" aria-label="Действия с партией">
+        <button class="tool-btn" id="btnNew"><span class="tool-icon">＋</span><small>Новая</small></button>
+        <button class="tool-btn" id="btnFlip" aria-label="Перевернуть доску"><span class="tool-icon">⇄</span><small>Стороны</small></button>
+        <button class="tool-btn" id="btnUndo" aria-label="Отменить ход"><span class="tool-icon">↶</span><small>Назад</small></button>
+        <button class="tool-btn primary" id="btnHint"><span class="tool-icon">✦</span><small>Подсказка</small></button>
+        <button class="tool-btn" id="btnPgn"><span class="tool-icon">PGN</span><small>Экспорт</small></button>
       </div>
 
-      <div class="panel">
-        <div class="panel-head"><h3>Партия</h3><span id="gameStatus" class="dim">Ход белых</span></div>
+      <div class="panel game-panel">
+        <div class="panel-head"><h3>Ходы</h3><button id="gameStatus" class="status-pill" type="button">Ход белых</button></div>
         <div id="moveList" class="move-list"></div>
       </div>
 
-      <div class="fen-row">
-        <input id="fenInput" type="text" placeholder="Вставьте FEN, чтобы разобрать позицию" autocomplete="off" spellcheck="false">
-        <button class="btn primary" id="btnLoadFen">Загрузить</button>
-      </div>
+      <details class="fen-details">
+        <summary>Загрузить позицию по FEN</summary>
+        <div class="fen-row">
+          <input id="fenInput" type="text" placeholder="Вставьте FEN-позицию" autocomplete="off" spellcheck="false">
+          <button class="btn primary" id="btnLoadFen">Загрузить</button>
+        </div>
+      </details>
     </section>
 
     <!-- ===================== ДЕБЮТЫ ===================== -->
