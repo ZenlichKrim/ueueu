@@ -1,0 +1,90 @@
+name: Chess Trainer Android release
+
+on:
+  push:
+    branches: [arena/e5f9b872-ueueu]
+    paths:
+      - '.github/workflows/chess-trainer-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chess-trainer-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: chess-trainer-v1.0.0
+    steps:
+      - name: Check out the current branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install build dependencies and build APK
+        shell: bash
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+          npm ci
+          npm run build:apk
+
+      - name: Prepare release assets
+        run: |
+          cp dist/ChessTrainer.apk dist/ChessTrainer-1.0.0.apk
+          (cd dist && sha256sum ChessTrainer-1.0.0.apk > SHA256SUMS.txt)
+
+      - name: Keep a downloadable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessTrainer-1.0.0-Android
+          path: |
+            dist/ChessTrainer-1.0.0.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach APK and checksum to the GitHub release
+        shell: bash
+        run: |
+          gh release view "$RELEASE_TAG" >/dev/null
+          gh release upload "$RELEASE_TAG" \
+            dist/ChessTrainer-1.0.0.apk \
+            dist/SHA256SUMS.txt \
+            --clobber
+          apk_sha="$(awk '{print $1}' dist/SHA256SUMS.txt)"
+          cat > dist/RELEASE_NOTES.md <<EOF
+          Офлайн-версия шахматного тренера для Android.
+
+          - Android 6.0+ (API 23).
+          - Stockfish, 3 865 дебютных вариантов, 540 задач и 17 уроков включены; интернет не требуется.
+          - APK подписан для прямой установки (не Google Play).
+
+          SHA-256 APK: ${apk_sha}
+          EOF
+          gh release edit "$RELEASE_TAG" \
+            --notes-file dist/RELEASE_NOTES.md \
+            --draft=false

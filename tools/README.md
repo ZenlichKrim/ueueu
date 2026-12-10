@@ -32,6 +32,8 @@ JAVA=/path/to/java AAPT2=/path/to/aapt2 ANDROID_JAR=/path/to/android.jar npm run
 
 Проверка подписи APK выполняется автоматически библиотекой `apk_sign_ts`; целостность ZIP, необходимые файлы, DEX и выравнивание проверяются после сборки. Для дополнительной проверки на Android SDK используйте `apksigner verify --verbose --print-certs dist/ChessTrainer.apk` и `adb install -r dist/ChessTrainer.apk`.
 
+В GitHub Actions есть ручной workflow **Chess Trainer Android release**: он собирает APK и прикрепляет его к черновику `chess-trainer-v1.0.0`, затем публикует релиз. Запускайте его после отправки `.github/workflows/chess-trainer-release.yml` в текущую ветку.
+
 ## Лицензии
 
 Исходник Stockfish включён в приложение и репозиторий; список компонентов и лицензий отображается в профиле приложения. См. `vendor/README.md` и `vendor/licenses/`.
