@@ -16,7 +16,7 @@
       progress: null,
       play: {
         mode: 'self', records: [], viewIndex: -1, generation: 0, baseFen: null,
-        waitingComputer: false, lastEval: 0, gameStarted: false,
+        waitingComputer: false, lastEval: 0, gameStarted: false, animateMoveIndex: -1,
       },
     },
     boards: {},
@@ -180,6 +180,7 @@
       App.boards.play.reset();
       App.state.play.records = [];
       App.state.play.viewIndex = -1;
+      App.state.play.animateMoveIndex = -1;
       App.state.play.baseFen = new Chess().fen();
       App.state.play.gameStarted = false;
       App.state.play.generation++;
@@ -210,6 +211,7 @@
       };
       App.state.play.records.push(rec);
       App.state.play.viewIndex = -1;
+      App.state.play.animateMoveIndex = App.state.play.records.length - 1;
       App.state.play.lastEval = 0;
       App.sound(m.captured || /\+|#/.test(m.san) ? 'good' : 'move');
       App.haptic();
@@ -324,6 +326,7 @@
       const last = recs.length ? { from: recs[recs.length - 1].uci.slice(0, 2), to: recs[recs.length - 1].uci.slice(2, 4) } : null;
       App.boards.play.setFen(fen, { lastMove: last });
       p.viewIndex = -1;
+      p.animateMoveIndex = -1;
       p.lastEval = recs.length && recs[recs.length - 1].cls ? recs[recs.length - 1].cls.evalWhite : 0;
       App.el('classification').classList.add('hidden');
       App.renderPlay();
@@ -338,6 +341,7 @@
         App.boards.play.setFen(v);
         App.state.play.records = [];
         App.state.play.viewIndex = -1;
+        App.state.play.animateMoveIndex = -1;
         App.state.play.baseFen = v;
         App.state.play.gameStarted = false;
         App.state.play.generation++;
@@ -402,7 +406,7 @@
     renderMoveList() {
       const recs = App.state.play.records;
       const box = App.el('moveList');
-      if (!recs.length) { box.innerHTML = '<div class="dim" style="grid-column:1/-1">Сделайте первый ход — сразу появится его оценка: зевок, отличный, блестящий, книжный…</div>'; return; }
+      if (!recs.length) { App.state.play.animateMoveIndex = -1; box.innerHTML = '<div class="dim" style="grid-column:1/-1">Сделайте первый ход — сразу появится его оценка: зевок, отличный, блестящий, книжный…</div>'; return; }
       let html = '';
       for (let i = 0; i < recs.length; i += 2) {
         html += `<div class="mv-num">${i / 2 + 1}.</div>`;
@@ -410,12 +414,14 @@
           const idx = i + j, r = recs[idx];
           if (!r) { html += '<div></div>'; continue; }
           const cur = App.state.play.viewIndex === idx ? ' cur' : '';
+          const fresh = App.state.play.animateMoveIndex === idx ? ' new' : '';
           const badge = r.analyzing ? '…' : (r.cls ? r.cls.icon : '');
           const bcls = r.cls ? r.cls.cls : '';
-          html += `<div class="mv${cur}" data-idx="${idx}"><span class="mv-san">${App.esc(r.san)}</span><span class="mv-badge ${bcls}">${App.esc(badge)}</span></div>`;
+          html += `<div class="mv${cur}${fresh}" data-idx="${idx}"><span class="mv-san">${App.esc(r.san)}</span><span class="mv-badge ${bcls}">${App.esc(badge)}</span></div>`;
         }
       }
       box.innerHTML = html;
+      App.state.play.animateMoveIndex = -1;
       box.querySelectorAll('.mv').forEach((n) => n.addEventListener('click', () => {
         const idx = +n.dataset.idx;
         App.state.play.viewIndex = idx;

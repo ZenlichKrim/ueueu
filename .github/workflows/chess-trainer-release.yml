@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: chess-trainer-v1.0.0
+      RELEASE_TAG: chess-trainer-v1.0.1
     steps:
       - name: Check out the current branch
         uses: actions/checkout@v4
@@ -42,6 +42,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Restore persistent signing identity when configured
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.CHESS_TRAINER_SIGNING_KEY }}
+          SIGNING_CERT: ${{ secrets.CHESS_TRAINER_SIGNING_CERT }}
+        run: |
+          if [[ -z "$SIGNING_KEY" || -z "$SIGNING_CERT" ]]; then
+            echo '::warning::Persistent signing secrets are not configured; this APK will need a fresh install and future updates may require another reinstall.'
+            exit 0
+          fi
+          mkdir -p .cache
+          printf '%s' "$SIGNING_KEY" > .cache/chess-trainer-release-key.pem
+          printf '%s' "$SIGNING_CERT" > .cache/chess-trainer-release-cert.pem
+          chmod 600 .cache/chess-trainer-release-key.pem
+
       - name: Install build dependencies and build APK
         shell: bash
         run: |
@@ -54,15 +69,15 @@ jobs:
 
       - name: Prepare release assets
         run: |
-          cp dist/ChessTrainer.apk dist/ChessTrainer-1.0.0.apk
-          (cd dist && sha256sum ChessTrainer-1.0.0.apk > SHA256SUMS.txt)
+          cp dist/ChessTrainer.apk dist/ChessTrainer-1.0.1.apk
+          (cd dist && sha256sum ChessTrainer-1.0.1.apk > SHA256SUMS.txt)
 
       - name: Keep a downloadable build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChessTrainer-1.0.0-Android
+          name: ChessTrainer-1.0.1-Android
           path: |
-            dist/ChessTrainer-1.0.0.apk
+            dist/ChessTrainer-1.0.1.apk
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -70,9 +85,14 @@ jobs:
       - name: Attach APK and checksum to the GitHub release
         shell: bash
         run: |
-          gh release view "$RELEASE_TAG" >/dev/null
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --title 'Шахматный тренер 1.0.1 — Android' \
+              --notes 'Офлайн-версия шахматного тренера для Android с обновлённым экраном партии и анимацией ходов.' \
+              --target "$GITHUB_SHA"
+          fi
           gh release upload "$RELEASE_TAG" \
-            dist/ChessTrainer-1.0.0.apk \
+            dist/ChessTrainer-1.0.1.apk \
             dist/SHA256SUMS.txt \
             --clobber
           apk_sha="$(awk '{print $1}' dist/SHA256SUMS.txt)"
@@ -80,11 +100,14 @@ jobs:
           Офлайн-версия шахматного тренера для Android.
 
           - Android 6.0+ (API 23).
+          - Обновлённый экран партии, горизонтальная оценка позиции и анимация движения фигур.
           - Stockfish, 3 865 дебютных вариантов, 540 задач и 17 уроков включены; интернет не требуется.
           - APK подписан для прямой установки (не Google Play).
+          - При установке поверх 1.0.0 Android может потребовать переустановку из-за смены ключа подписи. Перед удалением старой версии экспортируйте JSON-прогресс в профиле; после установки импортируйте его обратно.
 
           SHA-256 APK: ${apk_sha}
           EOF
           gh release edit "$RELEASE_TAG" \
+            --title 'Шахматный тренер 1.0.1 — Android' \
             --notes-file dist/RELEASE_NOTES.md \
             --draft=false

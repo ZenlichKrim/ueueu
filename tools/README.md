@@ -28,11 +28,11 @@ npm run build:apk
 JAVA=/path/to/java AAPT2=/path/to/aapt2 ANDROID_JAR=/path/to/android.jar npm run build:apk
 ```
 
-Используется `minSdkVersion=23`, `targetSdkVersion=28`. Для подписи скрипт создаёт локальный debug/release key в `.cache/chess-trainer-release-{key,cert}.pem`, переиспользует его при последующих сборках и не включает его в Git. Для обновления приложения на том же устройстве сохраняйте этот ключ. Ключ не публикуйте. Если его потерять, APK будет работать, но обновить установку тем же package name поверх старой будет нельзя.
+Используется `minSdkVersion=23`, `targetSdkVersion=28`. Для подписи скрипт использует локальную пару `.cache/chess-trainer-release-{key,cert}.pem`, если она существует, иначе создаёт её. Не включайте ключ в Git и не публикуйте. Для GitHub Actions задайте приватные Actions secrets `CHESS_TRAINER_SIGNING_KEY` и `CHESS_TRAINER_SIGNING_CERT`; workflow восстановит эту пару перед сборкой. Без этих секретов CI создаёт одноразовую подпись, поэтому Android может не разрешить установку поверх APK, подписанного другим ключом.
 
 Проверка подписи APK выполняется автоматически библиотекой `apk_sign_ts`; целостность ZIP, необходимые файлы, DEX и выравнивание проверяются после сборки. Для дополнительной проверки на Android SDK используйте `apksigner verify --verbose --print-certs dist/ChessTrainer.apk` и `adb install -r dist/ChessTrainer.apk`.
 
-В GitHub Actions есть ручной workflow **Chess Trainer Android release**: он собирает APK и прикрепляет его к черновику `chess-trainer-v1.0.0`, затем публикует релиз. Запускайте его после отправки `.github/workflows/chess-trainer-release.yml` в текущую ветку.
+GitHub Actions workflow **Chess Trainer Android release** собирает APK и публикует релиз `chess-trainer-v1.0.1`. После отправки `.github/workflows/chess-trainer-release.yml` в активную ветку сборка запускается автоматически; также доступен ручной запуск через `workflow_dispatch`.
 
 ## Лицензии
 

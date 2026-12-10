@@ -127,16 +127,62 @@
       return this.commit({ from, to });
     }
 
+    _captureMovePath(from, to) {
+      const rectFor = (sq) => {
+        const node = this.el.querySelector(`.sq[data-sq="${sq}"]`);
+        if (!node) return null;
+        const r = node.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width, height: r.height };
+      };
+      const start = rectFor(from), end = rectFor(to);
+      return start && end ? { from, to, start, end } : null;
+    }
+
     commit(move, silent = false) {
       let m;
       try { m = this.chess.move(move); } catch (e) { return null; }
       if (!m) return null;
+      const paths = [this._captureMovePath(m.from, m.to)].filter(Boolean);
+      if (m.flags && (m.flags.includes('k') || m.flags.includes('q'))) {
+        const rank = m.color === 'w' ? '1' : '8';
+        const kingSide = m.flags.includes('k');
+        const rookPath = this._captureMovePath((kingSide ? 'h' : 'a') + rank, (kingSide ? 'f' : 'd') + rank);
+        if (rookPath) paths.push(rookPath);
+      }
+      this._pendingMovePaths = paths;
       this.selected = null;
       this.targets = [];
       this.lastMove = { from: m.from, to: m.to };
       this.render();
       if (!silent) this.onMove(m, this.chess.fen());
       return m;
+    }
+
+    _animateMovePaths(paths) {
+      if (!paths || !paths.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const duration = 260;
+      paths.forEach((path) => {
+        const piece = this.el.querySelector(`.sq[data-sq="${path.to}"] .piece`);
+        if (!piece || !path.start.width || !path.end.width) return;
+        const dx = path.start.left - path.end.left;
+        const dy = path.start.top - path.end.top;
+        const from = `translate(${dx}px, ${dy}px) scale(.92)`;
+        if (typeof piece.animate === 'function') {
+          piece.animate([
+            { transform: from, opacity: .78 },
+            { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          ], { duration, easing: 'cubic-bezier(.22,.75,.25,1)' });
+        } else {
+          piece.style.transition = 'none';
+          piece.style.transform = from;
+          piece.offsetWidth;
+          piece.style.transition = `transform ${duration}ms cubic-bezier(.22,.75,.25,1), opacity ${duration}ms ease`;
+          piece.style.transform = 'translate(0, 0) scale(1)';
+          piece.style.opacity = '1';
+          setTimeout(() => { piece.style.transition = ''; piece.style.transform = ''; piece.style.opacity = ''; }, duration + 40);
+        }
+      });
     }
 
     playUci(uci, silent = true) {
@@ -204,6 +250,10 @@
     render() {
       const b = this.chess.board(); // b[0] = 8-я горизонталь
       const checkSq = this._checkSquare();
+      const movePaths = this._pendingMovePaths || null;
+      this._pendingMovePaths = null;
+      const animatedSquares = new Set();
+      (movePaths || []).forEach((path) => { animatedSquares.add(path.from); animatedSquares.add(path.to); });
       let html = '';
       for (let row = 0; row < 8; row++) {
         for (let col = 0; col < 8; col++) {
@@ -214,6 +264,7 @@
           const dark = (f + r) % 2 === 0;
           const classes = ['sq', dark ? 'dark' : 'light'];
           if (this.lastMove && (sq === this.lastMove.from || sq === this.lastMove.to)) classes.push('last');
+          if (animatedSquares.has(sq)) classes.push('move-pulse');
           if (this.selected === sq) classes.push('selected');
           if (checkSq === sq) classes.push('check');
           if (this.targets.indexOf(sq) >= 0) classes.push('target');
@@ -228,6 +279,7 @@
         }
       }
       this.el.innerHTML = html;
+      this._animateMovePaths(movePaths);
     }
   }
 

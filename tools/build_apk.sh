@@ -123,8 +123,8 @@ say 'Упаковываю APK через aapt2…'
   -A build/assets \
   --min-sdk-version 23 \
   --target-sdk-version 28 \
-  --version-code 1 \
-  --version-name 1.0.0 \
+  --version-code 2 \
+  --version-name 1.0.1 \
   --auto-add-overlay \
   -o build/unsigned.apk
 python3 - <<'PY'
